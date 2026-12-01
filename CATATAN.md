@@ -9,6 +9,7 @@ Halaman utama semua game buatan sendiri. Setiap game punya folder sendiri di sin
 | `main-di-tv.sh` | Buka layar penuh di TV, suara langsung bunyi |
 | `serve.py` | Server lokal; browser selalu mengambil versi terbaru |
 | `kelinci-lompat/` | Game Kelinci Lari (catatannya di `kelinci-lompat/CATATAN.md`) |
+| `gelembung/` | Game Taman Gelembung (catatannya di `gelembung/CATATAN.md`) |
 
 ## Cara menjalankan
 

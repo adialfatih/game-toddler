@@ -1,0 +1,277 @@
+[
+ {
+  "name": "_anchor",
+  "voice": "A cute gentle little cartoon bear cub voice, young and soft, warm and friendly, slightly high pitched, slow clear articulation, smiling, calm and cozy like a preschool show character",
+  "text": "Halo, teman kecil! Aku Bubu, si beruang kecil. Aku suka sekali meniup gelembung. Yuk, kita main sama-sama di taman, ya!"
+ },
+ {
+  "name": "halo_a",
+  "voice": "cheerful and warm, gentle smile",
+  "text": "Halo! Aku Bubu. Ayo bermain gelembung!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "halo_b",
+  "voice": "cheerful and warm, gentle smile",
+  "text": "Halo! Aku Bubu. Ayo bermain gelembung!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "halo_c",
+  "voice": "cheerful and warm, gentle smile",
+  "text": "Halo! Aku Bubu. Ayo bermain gelembung!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "tutorial_a",
+  "voice": "gentle and encouraging, slow and clear",
+  "text": "Gerakkan tanganmu ke gelembung. Pop!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "tutorial_b",
+  "voice": "gentle and encouraging, slow and clear",
+  "text": "Gerakkan tanganmu ke gelembung. Pop!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "tutorial_c",
+  "voice": "gentle and encouraging, slow and clear",
+  "text": "Gerakkan tanganmu ke gelembung. Pop!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "sentuh_a",
+  "voice": "gentle and encouraging, playful",
+  "text": "Ayo, sentuh gelembungnya!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "sentuh_b",
+  "voice": "gentle and encouraging, playful",
+  "text": "Ayo, sentuh gelembungnya!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "sentuh_c",
+  "voice": "gentle and encouraging, playful",
+  "text": "Ayo, sentuh gelembungnya!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "pecah_a",
+  "voice": "delighted and warm, soft laugh",
+  "text": "Wah, gelembungnya pecah!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "pecah_b",
+  "voice": "delighted and warm, soft laugh",
+  "text": "Wah, gelembungnya pecah!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "pecah_c",
+  "voice": "delighted and warm, soft laugh",
+  "text": "Wah, gelembungnya pecah!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "hore_a",
+  "voice": "happy and bouncy",
+  "text": "Hore! Pintar sekali!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "hore_b",
+  "voice": "happy and bouncy",
+  "text": "Hore! Pintar sekali!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "hore_c",
+  "voice": "happy and bouncy",
+  "text": "Hore! Pintar sekali!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "coba_a",
+  "voice": "gentle and curious, inviting",
+  "text": "Mau coba yang ini?",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "coba_b",
+  "voice": "gentle and curious, inviting",
+  "text": "Mau coba yang ini?",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "coba_c",
+  "voice": "gentle and curious, inviting",
+  "text": "Mau coba yang ini?",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "istirahat_a",
+  "voice": "calm and soft, reassuring",
+  "text": "Kita istirahat sebentar, ya.",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "istirahat_b",
+  "voice": "calm and soft, reassuring",
+  "text": "Kita istirahat sebentar, ya.",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "istirahat_c",
+  "voice": "calm and soft, reassuring",
+  "text": "Kita istirahat sebentar, ya.",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "berdiri_a",
+  "voice": "friendly and clear, gentle",
+  "text": "Berdiri di depan kamera, ya!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "berdiri_b",
+  "voice": "friendly and clear, gentle",
+  "text": "Berdiri di depan kamera, ya!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "berdiri_c",
+  "voice": "friendly and clear, gentle",
+  "text": "Berdiri di depan kamera, ya!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "lagi_a",
+  "voice": "happy and inviting",
+  "text": "Yuk, main lagi!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "lagi_b",
+  "voice": "happy and inviting",
+  "text": "Yuk, main lagi!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "lagi_c",
+  "voice": "happy and inviting",
+  "text": "Yuk, main lagi!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "bintang_a",
+  "voice": "amazed and delighted",
+  "text": "Wah, bintang berkilau!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "bintang_b",
+  "voice": "amazed and delighted",
+  "text": "Wah, bintang berkilau!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "bintang_c",
+  "voice": "amazed and delighted",
+  "text": "Wah, bintang berkilau!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "bunga_a",
+  "voice": "amazed and delighted, soft",
+  "text": "Lihat, bunganya mekar!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "bunga_b",
+  "voice": "amazed and delighted, soft",
+  "text": "Lihat, bunganya mekar!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "bunga_c",
+  "voice": "amazed and delighted, soft",
+  "text": "Lihat, bunganya mekar!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "kupu_a",
+  "voice": "excited and happy, playful",
+  "text": "Ada kupu-kupu! Halo, Pipi!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "kupu_b",
+  "voice": "excited and happy, playful",
+  "text": "Ada kupu-kupu! Halo, Pipi!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "kupu_c",
+  "voice": "excited and happy, playful",
+  "text": "Ada kupu-kupu! Halo, Pipi!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "selesai_a",
+  "voice": "warm and happy, gentle goodbye",
+  "text": "Wah, seru sekali! Terima kasih sudah bermain. Sampai jumpa!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "selesai_b",
+  "voice": "warm and happy, gentle goodbye",
+  "text": "Wah, seru sekali! Terima kasih sudah bermain. Sampai jumpa!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "selesai_c",
+  "voice": "warm and happy, gentle goodbye",
+  "text": "Wah, seru sekali! Terima kasih sudah bermain. Sampai jumpa!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "lagi2_a",
+  "voice": "happy and inviting, clear",
+  "text": "Ayo, kita main lagi!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "lagi2_b",
+  "voice": "happy and inviting, clear",
+  "text": "Ayo, kita main lagi!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "hore2_a",
+  "voice": "happy and bouncy, clear",
+  "text": "Wah, pintar sekali!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "hore2_b",
+  "voice": "happy and bouncy, clear",
+  "text": "Wah, pintar sekali!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "sentuh2_a",
+  "voice": "gentle and encouraging, slow and clear",
+  "text": "Ayo, sentuh gelembungnya, ya!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ },
+ {
+  "name": "sentuh2_b",
+  "voice": "gentle and encouraging, slow and clear",
+  "text": "Ayo, sentuh gelembungnya, ya!",
+  "ref": "alat-suara/bubu-dasar.wav"
+ }
+]

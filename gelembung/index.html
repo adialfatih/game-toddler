@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taman Gelembung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* Taman Gelembung: anak menyentuh gelembung dengan tangan di depan kamera. Warna mengikuti GDD. */
+:root{
+  --text:#35445A; --cream:#FFF7E8; --accent:#F6A9C8; --blue:#78C9F5; --yellow:#FFD36A; --mint:#83DCC5; --focus:#1f7aff; --muted:#6b7a90;
+  --display:"Baloo 2","Comic Sans MS",system-ui,sans-serif; --body:"Nunito",system-ui,sans-serif;
+  color-scheme:light;
+}
+html,body{margin:0;height:100%;overflow:hidden;background:#BDE8FF;color:var(--text);font-family:var(--body)}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+video#cam{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;padding:4vh 16px;overflow:auto}
+#home{justify-content:flex-end;padding-right:6vw}
+@media (max-width:800px){#home{justify-content:center;padding-right:16px}}
+.panel{background:rgba(255,247,232,.94);border:4px solid var(--text);border-radius:32px;padding:clamp(18px,3.4vh,40px) clamp(18px,3vw,44px);max-width:760px;width:100%;box-sizing:border-box;box-shadow:0 10px 0 rgba(53,68,90,.22)}
+.panel.center{text-align:center;max-width:720px}
+h1,h2{font-family:var(--display);font-weight:800;margin:0;line-height:1;text-wrap:balance}
+h1{font-size:clamp(44px,8.5vh,96px);color:#fff;-webkit-text-stroke:3px var(--text);paint-order:stroke fill;text-shadow:0 6px 0 rgba(53,68,90,.18)}
+h1 .b{color:var(--blue)} h1 .p{color:var(--accent)} h1 .y{color:var(--yellow)}
+h2{font-size:clamp(34px,6.5vh,72px);color:var(--blue);-webkit-text-stroke:2px var(--text);paint-order:stroke fill}
+.sub{font-size:clamp(17px,2.6vh,26px);font-weight:800;margin:1vh 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:3vh;align-items:center}
+.panel.center .actions{justify-content:center}
+.btn{font:800 clamp(20px,3.4vh,34px)/1 var(--display);padding:.55em 1.2em;border:4px solid var(--text);border-radius:999px;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 0 var(--text);text-decoration:none;display:inline-flex;align-items:center;-webkit-text-stroke:1px var(--text);paint-order:stroke fill}
+.btn.alt{background:#fff;color:var(--text);-webkit-text-stroke:0}
+.btn.small{font-size:clamp(15px,2.2vh,21px);box-shadow:0 4px 0 var(--text)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--text)}
+.btn:focus-visible,select:focus-visible{outline:7px solid var(--focus);outline-offset:4px}
+.tip{font-size:clamp(13px,1.8vh,17px);color:var(--muted);margin:2.2vh 0 0;line-height:1.45}
+.tip b{color:var(--text)}
+.err{color:#c0392b;font-weight:800;margin:1.4vh 0 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-top:2.4vh}
+.opts label{display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:clamp(14px,1.9vh,18px)}
+select{font:700 17px var(--body);padding:9px 10px;border:3px solid var(--text);border-radius:12px;background:#fff;color:var(--text);max-width:100%}
+.info{font-size:clamp(14px,2vh,19px);color:var(--muted);font-weight:700;margin:1.4vh 0 0}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<video id="cam" playsinline muted></video>
+
+<div id="home" class="screen">
+  <div class="panel">
+    <h1><span class="b">Taman</span> <span class="p">Gelem</span><span class="y">bung</span></h1>
+    <p class="sub">Sentuh gelembung dengan tanganmu. Pop!</p>
+    <div class="actions">
+      <button id="btnStart" class="btn" type="button" data-tangan>Mulai</button>
+      <button id="btnSet" class="btn alt" type="button">Pengaturan</button>
+      <a href="../" class="btn alt small" data-tangan>🏠 Halaman utama</a>
+    </div>
+    <p id="err" class="err" hidden></p>
+    <p class="tip"><b>Persiapan:</b> anak berdiri 2–3 meter dari kamera, ruangan terang, sisakan ruang kosong untuk merentangkan tangan.
+      <b>Remote:</b> OK = jeda, Back = kembali, I = info deteksi.</p>
+  </div>
+</div>
+
+<div id="settings" class="screen" hidden>
+  <div class="panel">
+    <h2>Pengaturan orang tua</h2>
+    <div class="opts">
+      <label for="sDur">Lama main<select id="sDur">
+        <option value="90">1,5 menit</option><option value="150">2,5 menit</option><option value="240">4 menit</option>
+      </select></label>
+      <label for="sSize">Ukuran gelembung<select id="sSize">
+        <option value="kecil">Kecil</option><option value="sedang">Sedang</option><option value="besar">Besar</option>
+      </select></label>
+      <label for="sReach">Jangkauan tangan<select id="sReach">
+        <option value="dekat">Dekat (gerak sedikit)</option><option value="sedang">Sedang</option><option value="lebar">Lebar (gerak banyak)</option>
+      </select></label>
+      <label for="sMusic">Musik<select id="sMusic">
+        <option value="0">Mati</option><option value="0.35">Pelan</option><option value="0.7">Sedang</option><option value="1">Keras</option>
+      </select></label>
+      <label for="sSfx">Efek suara<select id="sSfx">
+        <option value="0">Mati</option><option value="0.35">Pelan</option><option value="0.7">Sedang</option><option value="1">Keras</option>
+      </select></label>
+      <label for="sVoice">Suara Bubu<select id="sVoice">
+        <option value="0">Mati</option><option value="0.5">Pelan</option><option value="0.8">Sedang</option><option value="1">Keras</option>
+      </select></label>
+      <label for="sCam">Kamera<select id="sCam"><option value="">Otomatis</option></select></label>
+    </div>
+    <div class="actions">
+      <button id="btnSetDone" class="btn" type="button">Selesai</button>
+      <button id="btnMouse" class="btn alt" type="button">Coba pakai mouse</button>
+    </div>
+    <p class="tip">"Coba pakai mouse" untuk mencoba tanpa kamera: penunjuk mouse menjadi tangan.</p>
+  </div>
+</div>
+
+<div id="pause" class="screen" hidden>
+  <div class="panel center">
+    <h2>Jeda</h2>
+    <div class="actions">
+      <button id="btnResume" class="btn" type="button">Lanjut main</button>
+      <button id="btnQuit" class="btn alt" type="button">Selesai</button>
+    </div>
+  </div>
+</div>
+
+<div id="end" class="screen" hidden>
+  <div class="panel center">
+    <h2>Wah, seru sekali!</h2>
+    <p id="endInfo" class="info"></p>
+    <div class="actions">
+      <button id="btnAgain" class="btn" type="button">Main lagi</button>
+      <button id="btnHome" class="btn alt" type="button">Selesai</button>
+      <a href="../" class="btn alt small">🏠 Halaman utama</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { createHand, handOn } from '../tangan.js';
+
+/* ================= Konfigurasi (angka tuning, bisa diubah) ================= */
+const MP_VER = '0.10.14';
+const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`;
+const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`;
+const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+
+// ukuran pakai satuan tinggi layar (H); 1080p → 0.093 H ≈ 100 px
+const C = {
+  spawnMin: 1.5, spawnMax: 2.5,          // detik antar gelembung
+  rMin: 0.056, rMax: 0.093,              // jari-jari gelembung (diameter 120–200 px di 1080p)
+  driftMin: 0.019, driftMax: 0.05,       // kecepatan naik (20–55 px/detik di 1080p)
+  lifeMin: 7, lifeMax: 12,               // umur gelembung (detik)
+  hitMul: 1.15, cursorR: 0.035,          // toleransi sentuh
+  popDur: 0.4, cooldown: 0.12, growIn: 0.45,
+  activeStart: 2, activeMax: 5,
+  zone: { x0: 0.24, x1: 0.86, y0: 0.2, y1: 0.78 },   // area gelembung (fraksi layar)
+  weights: [['normal', 0.75], ['bintang', 0.15], ['bunga', 0.07], ['kupu', 0.03]],
+  helpAfter: 12,                          // detik tanpa pop → gelembung dipermudah
+  handLost: 0.5, bodyLost: 1.0, resumeStable: 1.0,
+  smooth: 14, vis: 0.55,
+};
+const SIZE_MUL = { kecil: 0.85, sedang: 1, besar: 1.25 };
+const REACH_MUL = { dekat: 0.72, sedang: 1, lebar: 1.25 };
+const COL = {
+  sky: '#BDE8FF', cloud: '#FFFDF5', grass: '#A8DFA0', leaf: '#72BD87', cream: '#FFF7E8',
+  bubbles: ['#78C9F5', '#F6A9C8', '#FFD36A', '#BBA5EF', '#83DCC5'],
+  honey: '#D9A46F', honeyDark: '#C38E5B', muzzle: '#FFF0D6', nose: '#795548', eye: '#47352E', cheek: '#F5A7A0', overall: '#83C9F4', button: '#FFD36A',
+  pipi: '#B6A0E8', wingA: '#FFC4A3', wingB: '#FFE58A', gold: '#FFC83A',
+};
+const INK = '#35445A';
+const VOICE_TEXT = { halo: 'Halo! Aku Bubu. Ayo bermain gelembung!', tutorial: 'Gerakkan tanganmu ke gelembung. Pop!', sentuh: 'Ayo, sentuh gelembungnya!',
+  pecah: 'Wah, gelembungnya pecah!', hore: 'Hore! Pintar sekali!', coba: 'Mau coba yang ini?', istirahat: 'Kita istirahat sebentar, ya.',
+  berdiri: 'Berdiri di depan kamera, ya!', lagi: 'Yuk, main lagi!', bintang: 'Wah, bintang berkilau!', bunga: 'Lihat, bunganya mekar!', kupu: 'Ada kupu-kupu! Halo, Pipi!',
+  selesai: 'Wah, seru sekali! Terima kasih sudah bermain. Sampai jumpa!' };
+
+/* ================= Util ================= */
+const $ = s => document.querySelector(s);
+const cv = $('#game'), ctx = cv.getContext('2d'), video = $('#cam');
+const bg = document.createElement('canvas'), bctx = bg.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  bg.width = cv.width; bg.height = cv.height; bctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawBackground(bctx);
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const easeOutBack = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+function ell(c, x, y, rx, ry, rot = 0) { c.beginPath(); c.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot, 0, Math.PI * 2); }
+function fs(c, fill, lw = 3) { c.fillStyle = fill; c.fill(); c.lineWidth = lw; c.strokeStyle = INK; c.lineJoin = 'round'; c.stroke(); }
+function text(str, x, y, size, fill = '#fff', align = 'center') {
+  ctx.font = `800 ${size}px "Baloo 2","Comic Sans MS",sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(3, size * 0.16); ctx.strokeStyle = INK; ctx.strokeText(str, x, y); ctx.fillStyle = fill; ctx.fillText(str, x, y);
+}
+function starPath(c, x, y, r, inner = 0.48) {
+  c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * inner : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath();
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('gb_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('gb_' + k, JSON.stringify(v)); } catch (e) {} },
+};
+let klCam = ''; try { klCam = JSON.parse(localStorage.getItem('kl_cam') || '""'); } catch (e) {}
+const settings = {
+  dur: store.get('dur', 150), size: store.get('size', 'sedang'), reach: store.get('reach', 'sedang'),
+  music: store.get('music', 0.7), sfx: store.get('sfx', 0.7), voice: store.get('voice', 1), cam: store.get('cam', klCam),
+};
+
+/* ================= Latar taman (digambar sekali per ukuran layar) ================= */
+function drawFlower(c, x, y, s, col, grow = 1) {
+  if (grow <= 0) return;
+  const g = easeOutBack(clamp(grow, 0, 1)), sz = s * g;
+  c.strokeStyle = COL.leaf; c.lineWidth = Math.max(2, s * 0.12); c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - s * 0.15, y - s * 0.6, x, y - s * 1.1 * g); c.stroke();
+  ell(c, x + s * 0.18, y - s * 0.45 * g, s * 0.22 * g, s * 0.1 * g, -0.5); c.fillStyle = COL.leaf; c.fill();
+  const cy = y - s * 1.1 * g;
+  for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 - Math.PI / 2; ell(c, x + Math.cos(a) * sz * 0.32, cy + Math.sin(a) * sz * 0.32, sz * 0.26, sz * 0.26); fs(c, col, Math.max(1.5, s * 0.06)); }
+  ell(c, x, cy, sz * 0.2, sz * 0.2); fs(c, COL.button, Math.max(1.5, s * 0.06));
+}
+function tree(c, x, y, s, col) {
+  c.fillStyle = '#B98A62'; c.strokeStyle = INK; c.lineWidth = 3;
+  c.beginPath(); c.roundRect(x - s * 0.08, y - s * 0.7, s * 0.16, s * 0.7, s * 0.06); c.fill(); c.stroke();
+  for (const [dx, dy, r] of [[0, -1.0, 0.36], [-0.28, -0.78, 0.27], [0.28, -0.78, 0.27], [0, -0.72, 0.3]]) { ell(c, x + dx * s, y + dy * s, r * s, r * s); fs(c, col, 3); }
+  for (let i = 0; i < 5; i++) { ell(c, x + (hash(x + i) - 0.5) * s * 0.6, y - s * (0.7 + hash(y + i) * 0.4), s * 0.03, s * 0.03); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); }
+}
+function mushroom(c, x, y, s) {
+  c.beginPath(); c.roundRect(x - s * 0.18, y - s * 0.5, s * 0.36, s * 0.5, s * 0.12); fs(c, '#FFF0D6', 2.5);
+  c.beginPath(); c.ellipse(x, y - s * 0.48, s * 0.5, s * 0.4, 0, Math.PI, 0); c.closePath(); fs(c, '#F6A9C8', 2.5);
+  for (const [dx, dy] of [[-0.22, -0.62], [0.12, -0.72], [0.28, -0.56]]) { ell(c, x + dx * s, y + dy * s, s * 0.07, s * 0.07); c.fillStyle = '#fff'; c.fill(); }
+}
+function drawBackground(c) {
+  const g = c.createLinearGradient(0, 0, 0, H * 0.7); g.addColorStop(0, COL.sky); g.addColorStop(1, '#FFF7E8');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // matahari lembut
+  const sx = W * 0.9, sy = H * 0.14, sg = c.createRadialGradient(sx, sy, H * 0.03, sx, sy, H * 0.16);
+  sg.addColorStop(0, 'rgba(255,230,150,.9)'); sg.addColorStop(1, 'rgba(255,230,150,0)'); c.fillStyle = sg; c.fillRect(sx - H * 0.2, sy - H * 0.2, H * 0.4, H * 0.4);
+  ell(c, sx, sy, H * 0.055, H * 0.055); c.fillStyle = '#FFE08A'; c.fill();
+  // bukit
+  const hill = (base, amp, f, ph, col) => { c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, H * (base - amp * (0.5 + 0.5 * Math.sin(x / H * f + ph)))); c.lineTo(W, H); c.closePath(); c.fillStyle = col; c.fill(); };
+  hill(0.66, 0.08, 2.2, 1.0, '#CDEBC0'); hill(0.72, 0.06, 3.1, 2.4, '#B7E3AA');
+  // pagar kayu pendek di kejauhan
+  c.strokeStyle = '#C9A27E'; c.lineWidth = Math.max(2, H * 0.004);
+  const fy = H * 0.735;
+  c.beginPath(); c.moveTo(0, fy - H * 0.02); c.lineTo(W, fy - H * 0.02); c.moveTo(0, fy - H * 0.035); c.lineTo(W, fy - H * 0.035); c.stroke();
+  for (let x = H * 0.02; x < W; x += H * 0.05) { c.beginPath(); c.moveTo(x, fy); c.lineTo(x, fy - H * 0.048); c.stroke(); }
+  // rumput
+  c.fillStyle = COL.grass; c.fillRect(0, H * 0.74, W, H * 0.26);
+  const gg = c.createLinearGradient(0, H * 0.74, 0, H); gg.addColorStop(0, 'rgba(114,189,135,0)'); gg.addColorStop(1, 'rgba(114,189,135,.45)'); c.fillStyle = gg; c.fillRect(0, H * 0.74, W, H * 0.26);
+  // pohon permen kapas di tepi (tengah tetap kosong)
+  tree(c, W * 0.035, H * 0.76, H * 0.3, '#F8C6DA'); tree(c, W * 0.19, H * 0.745, H * 0.17, '#BDE9D8');
+  tree(c, W * 0.965, H * 0.77, H * 0.32, '#BDE9D8'); tree(c, W * 0.84, H * 0.745, H * 0.16, '#F8C6DA');
+  // bunga & jamur di kanan bawah
+  mushroom(c, W * 0.9, H * 0.93, H * 0.09); mushroom(c, W * 0.95, H * 0.96, H * 0.06);
+  [[0.76, 0.97, '#F6A9C8'], [0.8, 0.94, '#FFD36A'], [0.84, 0.98, '#BBA5EF'], [0.27, 0.98, '#78C9F5'], [0.31, 0.96, '#F6A9C8']]
+    .forEach(([x, y, col]) => drawFlower(c, W * x, H * y, H * 0.05, col));
+  for (let i = 0; i < 60; i++) { const x = hash(i * 3) * W, y = H * (0.77 + hash(i * 5) * 0.22); c.strokeStyle = 'rgba(80,150,90,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 3, y - H * 0.015); c.moveTo(x, y); c.lineTo(x + 3, y - H * 0.013); c.stroke(); }
+}
+function drawClouds(t) {
+  for (let i = 0; i < 5; i++) {
+    const x = ((hash(i) * 1.4 + t * 0.006 * (0.6 + hash(i + 7))) % 1.4 - 0.2) * W, y = H * (0.07 + hash(i + 2) * 0.16), s = H * (0.05 + hash(i + 3) * 0.03);
+    ctx.fillStyle = 'rgba(255,253,245,.95)';
+    for (const [dx, dy, r] of [[0, 0, 0.55], [0.5, 0.12, 0.42], [-0.5, 0.14, 0.4], [0.18, -0.28, 0.45]]) { ell(ctx, x + dx * s * 2, y + dy * s * 2, r * s * 2, r * s * 1.7); ctx.fill(); }
+  }
+}
+
+/* ================= Bubu (beruang) & Pipi (kupu-kupu) ================= */
+const B = { anim: 'idle', t: 0, dur: 0, blinkT: 2, blink: 0, wand: false };
+function bubuPlay(anim, dur) { B.anim = anim; B.t = 0; B.dur = dur; }
+// x = tengah, y = kaki, h = tinggi (piksel). Satuan lokal: tinggi 100.
+function drawBubu(c, x, y, h, t) {
+  const k = h / 100, a = B.anim, at = B.t;
+  c.save(); c.translate(x, y); c.scale(k, k); c.lineCap = 'round'; c.lineJoin = 'round';
+  const lw = 2.6;
+  let bob = 0, tilt = 0, breathe = 1 + Math.sin(t * Math.PI * 2 / 3) * 0.015;
+  let aL = 0.18 + Math.sin(t * 2) * 0.04, aR = -0.18 - Math.sin(t * 2) * 0.04, mouth = 'smile', wand = false;
+  if (a === 'wave') { aR = -2.5 + Math.sin(at * 12) * 0.35; }
+  else if (a === 'goodbye') { aR = -2.5 + Math.sin(at * 11) * 0.35; aL = 2.5 - Math.sin(at * 11 + 1) * 0.35; }
+  else if (a === 'clap') { const s = Math.abs(Math.sin(at * Math.PI * 4)); aL = -0.35 - s * 0.45; aR = 0.35 + s * 0.45; bob = -s * 3; mouth = 'open'; }
+  else if (a === 'giggle') { bob = -Math.abs(Math.sin(at * 14)) * 4; tilt = Math.sin(at * 9) * 0.06; mouth = 'open'; }
+  else if (a === 'reach') { aR = -2.15 - Math.sin(at * 3) * 0.12; mouth = 'open'; }
+  else if (a === 'blow') { aR = 2.45; wand = true; mouth = at > 0.5 && at < 1.7 ? 'blow' : 'smile'; }
+  B.wand = wand;
+  c.translate(0, bob); c.rotate(tilt);
+  ell(c, 0, 1, 30, 5); c.fillStyle = 'rgba(53,68,90,.18)'; c.fill();
+  // kaki
+  for (const fx of [-13, 13]) { ell(c, fx, -6, 11, 8); fs(c, COL.honey, lw); ell(c, fx, -5, 6, 4); c.fillStyle = COL.muzzle; c.fill(); }
+  c.save(); c.scale(1, breathe);
+  // lengan (di belakang badan sedikit)
+  const arm = (px, ang) => {
+    c.save(); c.translate(px, -44); c.rotate(ang);
+    ell(c, 0, 10, 7.5, 13); fs(c, COL.honey, lw); ell(c, 0, 19, 5.5, 4.5); c.fillStyle = COL.muzzle; c.fill();
+    if (wand && px > 0) {   // tongkat gelembung
+      c.strokeStyle = '#B98A62'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, 20); c.lineTo(0, 30); c.stroke();
+      ell(c, 0, 35, 6, 6); c.lineWidth = 2.5; c.strokeStyle = '#F6A9C8'; c.stroke();
+    }
+    c.restore();
+  };
+  arm(-22, aL); arm(22, aR);
+  // badan buah pir + overall biru
+  c.beginPath(); c.moveTo(0, -56); c.bezierCurveTo(20, -56, 29, -32, 27, -18); c.bezierCurveTo(25, -6, -25, -6, -27, -18); c.bezierCurveTo(-29, -32, -20, -56, 0, -56); c.closePath();
+  fs(c, COL.honey, lw);
+  c.save(); c.clip();
+  c.fillStyle = COL.overall; c.fillRect(-40, -34, 80, 40);
+  c.beginPath(); c.roundRect(-13, -48, 26, 18, 5); c.fill();
+  c.strokeStyle = COL.overall; c.lineWidth = 5; c.beginPath(); c.moveTo(-11, -46); c.lineTo(-17, -58); c.moveTo(11, -46); c.lineTo(17, -58); c.stroke();
+  c.strokeStyle = INK; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-26, -34); c.lineTo(-13, -34); c.lineTo(-13, -48); c.lineTo(13, -48); c.lineTo(13, -34); c.lineTo(26, -34); c.stroke();
+  c.beginPath(); c.arc(0, -24, 6, 0.1, Math.PI - 0.1); c.stroke();
+  c.restore();
+  c.beginPath(); c.moveTo(0, -56); c.bezierCurveTo(20, -56, 29, -32, 27, -18); c.bezierCurveTo(25, -6, -25, -6, -27, -18); c.bezierCurveTo(-29, -32, -20, -56, 0, -56); c.closePath();
+  c.lineWidth = lw; c.strokeStyle = INK; c.stroke();
+  for (const bx of [-8, 8]) { ell(c, bx, -43, 3.2, 3.2); fs(c, COL.button, 1.5); }
+  c.restore();
+  // kepala (±45% tinggi)
+  const hy = -74 * breathe;
+  for (const ex of [-18, 18]) { ell(c, ex, hy - 18, 9, 9); fs(c, COL.honey, lw); ell(c, ex, hy - 17, 5, 5); c.fillStyle = COL.muzzle; c.fill(); }
+  ell(c, 0, hy, 25, 23); fs(c, COL.honey, lw);
+  ell(c, 0, hy + 8, 11.5, 8.5); c.fillStyle = COL.muzzle; c.fill();
+  const puff = mouth === 'blow' ? 1.6 : 1;
+  for (const cx of [-15, 15]) { ell(c, cx, hy + 5, 4.5 * puff, 3 * puff); c.fillStyle = 'rgba(245,167,160,.85)'; c.fill(); }
+  ell(c, 0, hy + 4, 4.6, 3.3); c.fillStyle = COL.nose; c.fill();
+  c.strokeStyle = INK; c.lineWidth = 1.8;
+  if (mouth === 'blow') { ell(c, 0, hy + 12, 2.2, 2.2); c.stroke(); }
+  else if (mouth === 'open') { c.beginPath(); c.moveTo(-4, hy + 10); c.quadraticCurveTo(0, hy + 16, 4, hy + 10); c.closePath(); c.fillStyle = '#C0605A'; c.fill(); c.stroke(); }
+  else { c.beginPath(); c.moveTo(-4.5, hy + 10); c.quadraticCurveTo(0, hy + 14, 4.5, hy + 10); c.stroke(); }
+  for (const ex of [-9, 9]) {
+    if (B.blink > 0) { c.beginPath(); c.moveTo(ex - 3.5, hy - 4); c.quadraticCurveTo(ex, hy - 1.5, ex + 3.5, hy - 4); c.lineWidth = 1.8; c.strokeStyle = COL.eye; c.stroke(); }
+    else { ell(c, ex, hy - 4, 3.1, 4.1); c.fillStyle = COL.eye; c.fill(); ell(c, ex + 1, hy - 5.5, 1.2, 1.2); c.fillStyle = '#fff'; c.fill(); }
+  }
+  c.restore();
+}
+// titik tongkat gelembung Bubu di layar (untuk gelembung hiasan)
+function bubuWandPos() { const h = H * 0.19, k = h / 100, x = W * 0.11, y = H * 0.95; const ang = 2.45; return [x + (22 + Math.sin(ang) * -35) * k, y + (-44 + Math.cos(ang) * 35) * k]; }
+
+function drawPipi(c, x, y, s, t, dir = 1) {
+  c.save(); c.translate(x, y); c.scale(dir, 1); c.lineJoin = 'round';
+  const flap = 0.3 + 0.7 * Math.abs(Math.sin(t * 9)), lw = Math.max(1.5, s * 0.06);
+  c.save(); c.scale(flap, 1);
+  ell(c, -s * 0.42, -s * 0.22, s * 0.42, s * 0.34, -0.4); fs(c, COL.wingA, lw); ell(c, s * 0.42, -s * 0.22, s * 0.42, s * 0.34, 0.4); fs(c, COL.wingA, lw);
+  ell(c, -s * 0.34, s * 0.22, s * 0.28, s * 0.24, 0.4); fs(c, COL.wingB, lw); ell(c, s * 0.34, s * 0.22, s * 0.28, s * 0.24, -0.4); fs(c, COL.wingB, lw);
+  c.restore();
+  ell(c, 0, s * 0.05, s * 0.12, s * 0.38); fs(c, COL.pipi, lw);
+  ell(c, 0, -s * 0.38, s * 0.17, s * 0.16); fs(c, COL.pipi, lw);
+  c.strokeStyle = INK; c.lineWidth = lw * 0.8; c.beginPath(); c.moveTo(-s * 0.05, -s * 0.52); c.quadraticCurveTo(-s * 0.12, -s * 0.72, -s * 0.2, -s * 0.74); c.moveTo(s * 0.05, -s * 0.52); c.quadraticCurveTo(s * 0.12, -s * 0.72, s * 0.2, -s * 0.74); c.stroke();
+  for (const ex of [-0.06, 0.06]) { ell(c, ex * s, -s * 0.4, s * 0.025, s * 0.03); c.fillStyle = INK; c.fill(); }
+  c.beginPath(); c.arc(0, -s * 0.35, s * 0.05, 0.2, Math.PI - 0.2); c.stroke();
+  c.restore();
+}
+
+/* ================= Gelembung ================= */
+function drawBubble(b, t) {
+  let sc = b.age < C.growIn ? easeOutBack(b.age / C.growIn) : 1, alpha = 1;
+  if (b.fade > 0) { alpha = 1 - b.fade; sc *= 1 - b.fade * 0.25; }
+  const r = b.r * sc * (1 + Math.sin(t * 3 + b.ph) * 0.025), ry = b.r * sc * (1 - Math.sin(t * 3 + b.ph) * 0.025);
+  if (r < 1) return;
+  const col = COL.bubbles[b.ci];
+  ctx.save(); ctx.globalAlpha = alpha;
+  const g = ctx.createRadialGradient(b.x - r * 0.3, b.y - ry * 0.35, r * 0.05, b.x, b.y, r);
+  g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(0.45, col + 'aa'); g.addColorStop(1, col + 'dd');
+  ell(ctx, b.x, b.y, r, ry); ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = Math.max(2.5, r * 0.07); ctx.strokeStyle = 'rgba(53,68,90,.7)'; ctx.stroke();
+  ctx.lineWidth = Math.max(2, r * 0.05); ctx.strokeStyle = '#ffffffcc'; ell(ctx, b.x, b.y, r * 0.9, ry * 0.9); ctx.stroke();
+  // kilau putih melengkung
+  ctx.beginPath(); ctx.ellipse(b.x, b.y, r * 0.7, ry * 0.7, 0, Math.PI * 1.08, Math.PI * 1.42); ctx.lineWidth = r * 0.13; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.stroke();
+  ell(ctx, b.x + r * 0.42, b.y + ry * 0.4, r * 0.07, r * 0.07); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+  // ikon gelembung spesial (warna bukan satu-satunya pembeda)
+  if (b.type === 'bintang') { starPath(ctx, b.x, b.y + r * 0.05, r * 0.45); ctx.fillStyle = COL.gold; ctx.fill(); ctx.lineWidth = Math.max(2, r * 0.05); ctx.strokeStyle = INK; ctx.stroke(); }
+  else if (b.type === 'bunga') { for (let i = 0; i < 5; i++) { const a = i * Math.PI * 0.4 - Math.PI / 2; ell(ctx, b.x + Math.cos(a) * r * 0.2, b.y + Math.sin(a) * r * 0.2, r * 0.17, r * 0.17); fs(ctx, '#ff8fb8', Math.max(1.5, r * 0.04)); } ell(ctx, b.x, b.y, r * 0.13, r * 0.13); fs(ctx, COL.button, Math.max(1.5, r * 0.04)); }
+  else if (b.type === 'kupu') drawPipi(ctx, b.x, b.y + r * 0.1, r * 0.75, t);
+  if (b.tut) { ctx.globalAlpha = 0.5 + Math.sin(t * 5) * 0.3; ell(ctx, b.x, b.y, r * 1.25, r * 1.25); ctx.lineWidth = r * 0.06; ctx.setLineDash([r * 0.18, r * 0.14]); ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]); }
+  ctx.restore();
+}
+
+/* ================= Suara: musik marimba, efek, suara Bubu ================= */
+let AC = null, gMusic, gSfx, gVoice, NOISE = null;
+function ac() {
+  if (!AC) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      gMusic = AC.createGain(); gSfx = AC.createGain(); gVoice = AC.createGain();
+      [gMusic, gSfx, gVoice].forEach(g => g.connect(AC.destination)); applyVol(); loadVoices();
+    } catch (e) { AC = null; }
+  }
+  if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+  return AC;
+}
+let duck = 1;
+function applyVol() { if (!AC) return; const t = AC.currentTime; gMusic.gain.setTargetAtTime(settings.music * 0.55 * duck, t, 0.15); gSfx.gain.setTargetAtTime(settings.sfx, t, 0.05); gVoice.gain.setTargetAtTime(settings.voice, t, 0.05); }
+function mallet(f, t, dur, vol, dest) {   // bunyi marimba: dasar + harmonik ke-4 yang cepat hilang
+  const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), g2 = AC.createGain();
+  o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 4;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(vol * 0.25, t + 0.004); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  o.connect(g).connect(dest); o2.connect(g2).connect(dest); o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + 0.12);
+}
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880];   // C D E G A
+const MEL = [0, null, 2, null, 4, 3, 2, null, 1, null, 3, null, 2, null, 0, null, 2, null, 4, null, 3, 2, 1, null, 0, null, 1, 2, 0, null, null, null];
+const BASS = [130.81, 110, 87.31, 98];   // C Am F G
+const MUS = { on: false, next: 0, step: 0 };
+function musicStart() { if (!ac()) return; MUS.on = true; MUS.next = AC.currentTime + 0.1; }
+function musicStop() { MUS.on = false; }
+function musicTick() {
+  if (!MUS.on || !AC || settings.music <= 0) return;
+  const st = 60 / 90 / 2;   // 90 BPM, langkah per seperdelapan
+  while (MUS.next < AC.currentTime + 0.2) {
+    const s = MUS.step % 32, t = MUS.next;
+    if (MEL[s] != null) mallet(PENTA[MEL[s]], t, 0.55, 0.1, gMusic);
+    if (s % 4 === 0) mallet(BASS[Math.floor(s / 8) % 4], t, 1.0, 0.14, gMusic);
+    if (s % 8 === 4) mallet(BASS[Math.floor(s / 8) % 4] * 2.5, t, 0.6, 0.05, gMusic);
+    MUS.next += st; MUS.step++;
+  }
+}
+let sfxLive = 0;
+const sfx = {
+  pop(ci) {
+    if (!ac() || settings.sfx <= 0 || sfxLive >= 4) return;   // batasi bunyi menumpuk
+    sfxLive++; setTimeout(() => sfxLive--, 220);
+    const t = AC.currentTime, f = PENTA[ci % 5] * (0.97 + Math.random() * 0.06);
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f * 1.7, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g).connect(gSfx); o.start(t); o.stop(t + 0.25);
+    if (!NOISE) { NOISE = AC.createBuffer(1, AC.sampleRate * 0.1, AC.sampleRate); const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); }
+    const n = AC.createBufferSource(), nf = AC.createBiquadFilter(), ng = AC.createGain(); n.buffer = NOISE; nf.type = 'highpass'; nf.frequency.value = 3000; ng.gain.value = 0.06;
+    n.connect(nf).connect(ng).connect(gSfx); n.start(t);
+    mallet(f * 2, t + 0.02, 0.35, 0.08, gSfx);
+  },
+  chime() { if (!ac() || settings.sfx <= 0) return; const t = AC.currentTime; [1568, 2093, 2637].forEach((f, i) => mallet(f, t + i * 0.08, 0.6, 0.08, gSfx)); },
+  bloom() { if (!ac() || settings.sfx <= 0) return; const t = AC.currentTime; [523, 659, 784, 1047].forEach((f, i) => mallet(f, t + i * 0.09, 0.7, 0.09, gSfx)); },
+  flutter() { if (!ac() || settings.sfx <= 0) return; const t = AC.currentTime; for (let i = 0; i < 8; i++) mallet(i % 2 ? 1319 : 1568, t + i * 0.05, 0.2, 0.05, gSfx); },
+  tick() { if (!ac() || settings.sfx <= 0) return; mallet(880, AC.currentTime, 0.2, 0.08, gSfx); },
+  fanfare() { if (!ac() || settings.sfx <= 0) return; const t = AC.currentTime; [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => mallet(f, t + i * 0.16, 0.8, 0.11, gSfx)); },
+};
+const VBUF = {}; let voiceSrc = null, voiceEnd = 0, voicesReady = null; const lastIdx = {};
+function loadVoices() {
+  if (voicesReady || location.protocol === 'file:') return voicesReady;
+  return voicesReady = Promise.all(Object.keys(VOICE_TEXT).map(async k => {
+    VBUF[k] = [];
+    for (let i = 1; i <= 4; i++) { try { const r = await fetch(`suara/${k}-${i}.mp3`); if (!r.ok) break; VBUF[k].push(await AC.decodeAudioData(await r.arrayBuffer())); } catch (e) { break; } }
+  }));
+}
+const voiceBusy = (gap = 0) => AC && AC.currentTime < voiceEnd + gap;
+// soft = tidak memotong suara yang sedang diputar
+function sayK(key, soft = false) {
+  if (settings.voice <= 0 || !ac()) return 0;
+  if (soft && voiceBusy(0.3)) return 0;
+  const list = VBUF[key];
+  if (list && list.length) {
+    let i = Math.floor(Math.random() * list.length); if (list.length > 1 && i === lastIdx[key]) i = (i + 1) % list.length; lastIdx[key] = i;
+    try { if (voiceSrc) voiceSrc.stop(); } catch (e) {}
+    const s = AC.createBufferSource(); s.buffer = list[i]; s.connect(gVoice); s.start(); voiceSrc = s; voiceEnd = AC.currentTime + list[i].duration;
+    duck = 0.35; applyVol(); clearTimeout(sayK.tm); sayK.tm = setTimeout(() => { duck = 1; applyVol(); }, list[i].duration * 1000 + 150);
+    return list[i].duration;
+  }
+  if (!soft && 'speechSynthesis' in window) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(VOICE_TEXT[key]); u.lang = 'id-ID'; u.pitch = 1.3; speechSynthesis.speak(u); } catch (e) {} }
+  voiceEnd = AC.currentTime + 2;
+  return 2;
+}
+
+/* ================= Kamera + AI pose ================= */
+let landmarker = null, camOn = false, lastVT = -1, lastLm = null, poseFps = 0, poseN = 0, poseT = 0, fakeLm = null;
+async function startCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Browser ini tidak mengizinkan kamera. Buka lewat http://localhost.');
+  if (!camOn) {
+    const base = { width: { ideal: 640 }, height: { ideal: 480 } };
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: settings.cam ? { ...base, deviceId: { exact: settings.cam } } : { ...base, facingMode: 'user' } }); }
+    catch (e) { if (settings.cam) { stream = await navigator.mediaDevices.getUserMedia({ video: base, audio: false }); } else throw e; }
+    video.srcObject = stream; await video.play(); camOn = true; listCameras();
+  }
+  if (!landmarker) {
+    G.status = 'Memuat AI pendeteksi gerak…';
+    const vision = await import(MP_URL);
+    const files = await vision.FilesetResolver.forVisionTasks(WASM_URL);
+    const o = d => ({ baseOptions: { modelAssetPath: MODEL_URL, delegate: d }, runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { landmarker = await vision.PoseLandmarker.createFromOptions(files, o('GPU')); } catch (e) { landmarker = await vision.PoseLandmarker.createFromOptions(files, o('CPU')); }
+  }
+  G.status = '';
+}
+let camBoot = null;
+const bootCamera = () => camBoot || (camBoot = startCamera().catch(e => { camBoot = null; throw e; }));
+function stopCamera() { if (video.srcObject) { video.srcObject.getTracks().forEach(t => t.stop()); video.srcObject = null; } camOn = false; camBoot = null; }
+addEventListener('pagehide', stopCamera);   // lepas kamera saat keluar
+async function listCameras() {
+  try {
+    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    const sel = $('#sCam'); sel.textContent = '';
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Otomatis'; sel.appendChild(o0);
+    devs.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || `Kamera ${i + 1}`; sel.appendChild(o); });
+    sel.value = devs.some(d => d.deviceId === settings.cam) ? settings.cam : '';
+  } catch (e) {}
+}
+
+/* ================= Tangan → kursor ================= */
+// 15/16 pergelangan, 19/20 telunjuk, 11/12 bahu, 23/24 pinggul (kiri/kanan si anak). Layar dicerminkan.
+const HANDS = [{ w: 15, i: 19, col: '#F6A9C8' }, { w: 16, i: 20, col: '#78C9F5' }].map(h => ({ ...h, valid: false, x: 0, y: 0, px: 0, py: 0, prev: false, lostT: 9, cool: 0, trail: [] }));
+const body = { present: false, lostT: 0, stableT: 0, dbg: '' };
+const mouse = { x: -1, y: -1, t: 0 };
+function updateHands(dt) {
+  const lm = fakeLm || lastLm;
+  if (G.mode === 'mouse') {
+    body.present = true;
+    const h = HANDS[1], fresh = performance.now() - mouse.t < 4000 && mouse.x >= 0;
+    HANDS[0].valid = false; HANDS[0].lostT = 9;
+    if (fresh) { if (!h.valid) { h.x = mouse.x; h.y = mouse.y; h.prev = false; } else { h.prev = true; } h.px = h.x; h.py = h.y; h.x = mouse.x; h.y = mouse.y; h.valid = true; h.lostT = 0; }
+    else { h.valid = false; h.prev = false; }
+    return;
+  }
+  const vis = i => lm && lm[i] && (lm[i].visibility ?? 1) > C.vis;
+  body.present = !!(lm && vis(11) && vis(12));
+  if (!body.present) { for (const h of HANDS) { h.lostT += dt; if (h.lostT > C.handLost) { h.valid = false; h.prev = false; } } body.dbg = lm ? 'bahu tidak terlihat' : 'tidak ada orang'; return; }
+  const shY = (lm[11].y + lm[12].y) / 2, sw = Math.max(0.03, Math.abs(lm[11].x - lm[12].x));
+  const T = vis(23) && vis(24) ? Math.max(0.05, (lm[23].y + lm[24].y) / 2 - shY) : sw * 1.2;
+  const cx = 1 - (lm[11].x + lm[12].x) / 2, rm = REACH_MUL[settings.reach] || 1;
+  // kotak jangkauan nyaman di sekitar badan → seluruh area main
+  const hw = 1.55 * sw * rm, top = shY - 1.3 * T * rm, bot = shY + 0.95 * T * rm;
+  body.dbg = `bahu ${sw.toFixed(2)} badan ${T.toFixed(2)}`;
+  for (const h of HANDS) {
+    if (!vis(h.w)) { h.lostT += dt; if (h.lostT > C.handLost) { h.valid = false; h.prev = false; } continue; }
+    const p = lm[h.w], q = vis(h.i) ? lm[h.i] : p, mx = 1 - (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+    const u = clamp((mx - (cx - hw)) / (2 * hw), 0, 1), v = clamp((my - top) / (bot - top), 0, 1);
+    const tx = W * (0.06 + u * 0.88), ty = H * (0.08 + v * 0.84);
+    if (!h.valid) { h.x = tx; h.y = ty; h.px = tx; h.py = ty; h.prev = false; h.trail = []; }   // baru terlihat: jangan sapu dari posisi lama
+    else { h.px = h.x; h.py = h.y; const k = 1 - Math.exp(-dt * C.smooth); h.x += (tx - h.x) * k; h.y += (ty - h.y) * k; h.prev = true; }
+    h.valid = true; h.lostT = 0;
+  }
+}
+
+/* ================= Status permainan ================= */
+const G = { state: 'home', mode: 'cam', status: '', bubbles: [], parts: [], deco: [], flowers: [], blooms: [], pipis: [], pops: 0, stars: 0, starFly: [],
+  time: 0, clock: 0, spawnT: 0, maxActive: C.activeStart, adapt: { size: 1, speed: 1 }, lastPop: 0, lastHelp: 0, recent: [], lastGrow: 0,
+  calibT: 0, tutT: 0, tutDone: 0, ending: 0, endT: 0, autoPause: false, info: false, homeHalo: false };
+function resetSession() {
+  Object.assign(G, { bubbles: [], parts: [], deco: [], flowers: [], blooms: [], pipis: [], pops: 0, stars: 0, starFly: [], time: 0, clock: 0, spawnT: 1,
+    maxActive: C.activeStart, adapt: { size: 1, speed: 1 }, lastPop: 0, lastHelp: 0, recent: [], lastGrow: 0, tutT: 0, tutDone: 0, ending: 0, endT: 0, autoPause: false });
+  for (const h of HANDS) { h.valid = false; h.prev = false; h.trail = []; }
+}
+const zone = () => ({ x0: W * C.zone.x0, x1: W * C.zone.x1, y0: H * C.zone.y0, y1: H * C.zone.y1 });
+
+function pickType() { let r = Math.random(); for (const [t, w] of C.weights) { if ((r -= w) < 0) return t; } return 'normal'; }
+function insideAnyHand(x, y, r) { return HANDS.map(h => h.valid && Math.hypot(h.x - x, h.y - y) < r * C.hitMul + C.cursorR * H); }
+function spawnBubble(opt = {}) {
+  const z = zone(), sm = (SIZE_MUL[settings.size] || 1) * G.adapt.size;
+  const r = (opt.r || rand(C.rMin, C.rMax) * sm) * H;   // opt.r = fraksi tinggi layar
+  let x, y, ok = false;
+  for (let tries = 0; tries < 25 && !ok; tries++) {
+    x = opt.x ?? rand(z.x0 + r, z.x1 - r); y = opt.y ?? rand(z.y0 + (z.y1 - z.y0) * 0.4, z.y1 - r * 0.5);
+    ok = G.bubbles.every(o => Math.hypot(o.x - x, o.y - y) > r + o.r + H * 0.03) && HANDS.every(h => !h.valid || Math.hypot(h.x - x, h.y - y) > r + H * 0.1);
+    if (opt.x != null) ok = true;
+  }
+  if (!ok) return null;
+  const b = { x, y, x0: x, r, ci: opt.ci ?? Math.floor(Math.random() * 5), type: opt.type || pickType(), age: 0, life: opt.life ?? rand(C.lifeMin, C.lifeMax),
+    vy: opt.vy ?? -rand(C.driftMin, C.driftMax) * H * G.adapt.speed, swA: H * rand(0.01, 0.025), swF: rand(0.25, 0.5), ph: Math.random() * 6, fade: 0, popped: false, tut: !!opt.tut };
+  b.block = insideAnyHand(x, y, r);   // tangan diam di tempat gelembung muncul tidak langsung memecahkan
+  G.bubbles.push(b);
+  if (!opt.tut && B.anim === 'idle' && Math.random() < 0.5) { bubuPlay('blow', 2); for (let i = 0; i < 5; i++) G.deco.push({ d: 0.5 + i * 0.22, life: 3 }); }
+  return b;
+}
+function segHit(ax, ay, bx, by, cx, cy, R) {
+  const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+  const t = L > 0 ? clamp(((cx - ax) * dx + (cy - ay) * dy) / L, 0, 1) : 0;
+  return Math.hypot(ax + dx * t - cx, ay + dy * t - cy) < R;
+}
+function burst(x, y, n, cols, spd, kind = 'drop') {
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + Math.random() * 0.5, s = spd * H * (0.6 + Math.random() * 0.6);
+    G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.7 + Math.random() * 0.4, max: 1.1, col: cols[i % cols.length], size: H * (0.008 + Math.random() * 0.006), kind }); }
+}
+function pop(b, h) {
+  b.popped = true; G.pops++; G.lastPop = G.clock; G.recent.push(G.clock); h.cool = C.cooldown;
+  const col = COL.bubbles[b.ci];
+  sfx.pop(b.ci);
+  G.parts.push({ x: b.x, y: b.y, r: b.r, life: C.popDur, max: C.popDur, col, kind: 'ring' });
+  burst(b.x, b.y, 6, [col, '#ffffff'], 0.25);
+  if (b.type === 'bintang') {
+    sfx.chime(); burst(b.x, b.y, 8, [COL.gold, '#FFF3B0'], 0.18, 'star');
+    G.starFly.push({ x: b.x, y: b.y, t: 0 }); bubuPlay('clap', 1.2); sayK('bintang', true);
+  } else if (b.type === 'bunga') {
+    sfx.bloom(); G.blooms.push({ x: b.x, y: b.y, t: 0, col: ['#F6A9C8', '#BBA5EF', '#FFD36A', '#78C9F5'][b.ci % 4] }); bubuPlay('clap', 1.2); sayK('bunga', true);
+  } else if (b.type === 'kupu') {
+    sfx.flutter(); G.pipis.push({ x: b.x, y: b.y, t: 0, dir: b.x < W / 2 ? 1 : -1 }); bubuPlay('giggle', 1); sayK('kupu');
+  } else if (b.tut) { sayK('pecah'); bubuPlay('clap', 1.2); }
+  else if (G.pops === 1 || (G.pops % 7 === 0)) { sayK(Math.random() < 0.5 ? 'hore' : 'pecah', true); if (B.anim === 'idle') bubuPlay('giggle', 1); }
+  // adaptasi: kalau lancar boleh tambah 1 gelembung (tidak dipercepat); ukuran/kecepatan pelan-pelan kembali normal
+  G.recent = G.recent.filter(t => G.clock - t < 15);
+  if (G.recent.length >= 4 && G.maxActive < C.activeMax && G.clock - G.lastGrow > 10) { G.maxActive++; G.lastGrow = G.clock; }
+  G.adapt.size = Math.max(1, G.adapt.size - 0.04); G.adapt.speed = Math.min(1, G.adapt.speed + 0.05);
+}
+
+function updateBubbles(dt) {
+  const z = zone();
+  for (const b of G.bubbles) {
+    if (b.popped) continue;
+    b.age += dt;
+    if (!b.tut) {
+      b.y += b.vy * dt; if (b.y - b.r < z.y0) { b.y = z.y0 + b.r; b.vy *= 0.5; }
+      b.x = clamp(b.x0 + Math.sin(b.age * b.swF * Math.PI * 2 + b.ph) * b.swA, z.x0 + b.r * 0.5, z.x1 - b.r * 0.5);
+      if (b.age > b.life) b.fade = Math.min(1, b.fade + dt / 0.8);   // menghilang pelan, tanpa hukuman
+    } else b.x = b.x0 + Math.sin(b.age * 1.2) * H * 0.01;
+  }
+  // sentuhan: sapuan dari posisi tangan sebelumnya ke sekarang (gerak cepat tetap kena)
+  const canPop = G.state === 'play' || G.state === 'tutorial';
+  for (const h of HANDS) {
+    h.cool = Math.max(0, h.cool - dt);
+    if (!h.valid) continue;
+    h.trail.push([h.x, h.y]); if (h.trail.length > 8) h.trail.shift();
+    if (!canPop || !h.prev || h.cool > 0) continue;
+    const moved = Math.hypot(h.x - h.px, h.y - h.py);
+    let target = null, best = 1e9;
+    for (const b of G.bubbles) {
+      if (b.popped || b.fade > 0.5 || b.age < C.growIn) continue;
+      const R = b.r * C.hitMul + C.cursorR * H, inNow = Math.hypot(h.x - b.x, h.y - b.y) < R, inPrev = Math.hypot(h.px - b.x, h.py - b.y) < R;
+      const hi = HANDS.indexOf(h);
+      if (b.block[hi]) { if (!inNow) b.block[hi] = false; continue; }
+      if (!segHit(h.px, h.py, h.x, h.y, b.x, b.y, R)) continue;
+      if (inPrev && moved < H * 0.002) continue;   // tangan diam tidak memecahkan
+      const d = Math.hypot(h.px - b.x, h.py - b.y); if (d < best) { best = d; target = b; }
+    }
+    if (target) pop(target, h);   // satu gelembung hanya pecah sekali (flag popped)
+  }
+  G.bubbles = G.bubbles.filter(b => !b.popped && b.fade < 1);
+}
+function updateEffects(dt) {
+  for (const p of G.parts) { p.life -= dt; if (p.kind !== 'ring') { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += H * 0.35 * dt; p.vx *= 0.98; } }
+  G.parts = G.parts.filter(p => p.life > 0);
+  for (const s of G.starFly) s.t += dt / 0.9;
+  const done = G.starFly.filter(s => s.t >= 1).length; if (done) { G.stars += done; sfx.tick(); }
+  G.starFly = G.starFly.filter(s => s.t < 1);
+  for (const f of G.blooms) { f.t += dt; if (f.t > 1.6 && !f.planted) { f.planted = true; G.flowers.push({ x: clamp(f.x, W * 0.24, W * 0.95), y: H * rand(0.86, 0.97), col: f.col, t: 0, s: H * rand(0.045, 0.065) }); } }
+  G.blooms = G.blooms.filter(f => f.t < 2);
+  for (const f of G.flowers) f.t += dt;
+  for (const p of G.pipis) p.t += dt; G.pipis = G.pipis.filter(p => p.t < 6);
+  for (const d of G.deco) { d.d -= dt; if (d.d <= 0) { if (!d.x) { const [wx, wy] = bubuWandPos(); Object.assign(d, { x: wx, y: wy, vx: H * rand(0.05, 0.12), vy: -H * rand(0.04, 0.09), r: H * rand(0.008, 0.016), ci: Math.floor(Math.random() * 5) }); } d.life -= dt; d.x += d.vx * dt; d.y += d.vy * dt; } }
+  G.deco = G.deco.filter(d => d.life > 0);
+  // Bubu
+  B.t += dt; if (B.anim !== 'idle' && B.t > B.dur) bubuPlay(G.state === 'end' ? 'goodbye' : 'idle', G.state === 'end' ? 2 : 0);
+  B.blinkT -= dt; if (B.blinkT < 0) { B.blink = 0.14; B.blinkT = 2 + Math.random() * 3; } B.blink = Math.max(0, B.blink - dt);
+}
+
+function update(dt, now) {
+  if (camOn && landmarker && video.readyState >= 2 && video.currentTime !== lastVT) {
+    lastVT = video.currentTime;
+    try { const r = landmarker.detectForVideo(video, now); lastLm = (r.landmarks && r.landmarks[0]) || null; poseN++; } catch (e) { console.warn(e); }
+  }
+  if (now - poseT > 1000) { poseFps = poseN; poseN = 0; poseT = now; }
+  if (hand) { const menu = G.state === 'home' && !$('#home').hidden; hand.setActive(menu); if (menu) hand.feed(fakeLm || lastLm); }
+  updateHands(dt);
+  updateEffects(dt);
+  musicTick();
+
+  if (G.state === 'setup') {
+    const ok = body.present && HANDS.some(h => h.valid);
+    G.calibT = ok ? G.calibT + dt : Math.max(0, G.calibT - dt * 2);
+    if (G.calibT > 1.0) beginTutorial();
+    return;
+  }
+  if (G.state === 'tutorial' || G.state === 'play') {
+    if (G.mode === 'cam') {   // anak tidak terlihat → istirahat otomatis
+      body.lostT = body.present ? 0 : body.lostT + dt;
+      if (body.lostT > C.bodyLost) { G.autoPause = true; G.prevState = G.state; G.state = 'paused'; body.stableT = 0; musicStop(); sayK('istirahat'); return; }
+    }
+    G.clock += dt;
+    updateBubbles(dt);
+  }
+  if (G.state === 'tutorial') {
+    G.tutT += dt;
+    if (!G.bubbles.length && !G.tutDone) G.tutDone = G.clock;
+    if (G.tutDone && G.clock - G.tutDone > 1.8) startPlay();
+    else if (!G.tutDone && G.tutT > 9) { G.tutT = 0; sayK('sentuh', true); bubuPlay('reach', 2); }
+    return;
+  }
+  if (G.state === 'paused' && G.autoPause) {
+    body.stableT = body.present ? body.stableT + dt : 0;
+    if (body.stableT > C.resumeStable) { G.autoPause = false; G.state = G.prevState || 'play'; body.lostT = 0; if (G.state === 'play') musicStart(); sayK('lagi'); }
+    return;
+  }
+  if (G.state !== 'play') return;
+  G.time += dt;
+  if (G.time >= settings.dur) {   // waktu habis: tidak ada gelembung baru, lalu perayaan
+    if (!G.ending) G.ending = G.clock;
+    if (!G.bubbles.length || G.clock - G.ending > 2.5) celebrate();
+    return;
+  }
+  // bantuan: lama tidak ada yang pecah padahal tangan terlihat → gelembung lebih besar, lebih lambat, dekat tangan
+  const anyHand = HANDS.find(h => h.valid);
+  if (anyHand && G.clock - G.lastPop > C.helpAfter && G.clock - G.lastHelp > C.helpAfter) {
+    G.lastHelp = G.clock; G.adapt.size = Math.min(1.35, G.adapt.size + 0.12); G.adapt.speed = Math.max(0.6, G.adapt.speed - 0.15);
+    G.maxActive = Math.max(1, G.maxActive - 1);
+    const z = zone(), cxz = (z.x0 + z.x1) / 2, cyz = (z.y0 + z.y1) / 2, d = Math.hypot(cxz - anyHand.x, cyz - anyHand.y) || 1, off = H * 0.17;
+    spawnBubble({ x: clamp(anyHand.x + (cxz - anyHand.x) / d * off, z.x0 + H * 0.1, z.x1 - H * 0.1), y: clamp(anyHand.y + (cyz - anyHand.y) / d * off, z.y0 + H * 0.1, z.y1 - H * 0.08), vy: -H * 0.008, life: 14, type: 'normal' });
+    sayK('coba', true); bubuPlay('reach', 2);
+  }
+  G.spawnT -= dt;
+  if (G.spawnT <= 0) { G.spawnT = rand(C.spawnMin, C.spawnMax); if (G.bubbles.length < G.maxActive) spawnBubble(); }
+}
+
+/* ================= Gambar ================= */
+function drawPaw(x, y, r, col, a = 1) {
+  ctx.save(); ctx.globalAlpha = a;
+  const g = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 1.6); g.addColorStop(0, col + '66'); g.addColorStop(1, col + '00');
+  ell(ctx, x, y, r * 1.6, r * 1.6); ctx.fillStyle = g; ctx.fill();
+  ell(ctx, x, y + r * 0.2, r * 0.62, r * 0.52); fs(ctx, '#fff', Math.max(2.5, r * 0.09));
+  ell(ctx, x, y + r * 0.22, r * 0.38, r * 0.3); ctx.fillStyle = col; ctx.fill();
+  for (const [dx, dy] of [[-0.55, -0.45], [0, -0.7], [0.55, -0.45]]) { ell(ctx, x + dx * r, y + dy * r, r * 0.24, r * 0.24); fs(ctx, '#fff', Math.max(2, r * 0.08)); ell(ctx, x + dx * r, y + dy * r, r * 0.13, r * 0.13); ctx.fillStyle = col; ctx.fill(); }
+  ctx.restore();
+}
+function drawCursors() {
+  if (!['play', 'tutorial'].includes(G.state)) return;
+  for (const h of HANDS) {
+    if (!h.valid) continue;
+    h.trail.forEach(([x, y], i) => { ell(ctx, x, y, H * 0.006 * (i + 1) / 2, H * 0.006 * (i + 1) / 2); ctx.fillStyle = h.col + '88'; ctx.fill(); });
+    drawPaw(h.x, h.y, H * C.cursorR * 1.1, h.col);
+  }
+}
+function hudStarPos(i) { return [H * 0.06 + i * H * 0.058, H * 0.07]; }
+function drawHUD(t) {
+  if (!['play', 'tutorial', 'paused'].includes(G.state)) return;
+  const n = Math.min(G.stars, 10);
+  for (let i = 0; i < n; i++) { const [x, y] = hudStarPos(i); starPath(ctx, x, y, H * 0.024); ctx.fillStyle = COL.gold; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); }
+  if (G.stars > 10) text('×' + G.stars, hudStarPos(10)[0] + H * 0.01, H * 0.072, H * 0.04, COL.gold, 'left');
+  for (const s of G.starFly) {   // bintang terbang ke pojok
+    const [tx, ty] = hudStarPos(Math.min(G.stars, 10)), e = 1 - Math.pow(1 - s.t, 3);
+    const x = s.x + (tx - s.x) * e, y = s.y + (ty - s.y) * e - Math.sin(s.t * Math.PI) * H * 0.1;
+    starPath(ctx, x, y, H * (0.04 - s.t * 0.016)); ctx.fillStyle = COL.gold; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+  }
+  ctx.font = `800 ${Math.round(H * 0.022)}px "Nunito",sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  const lbl = 'OK = jeda', w = ctx.measureText(lbl).width + H * 0.04;
+  ctx.beginPath(); ctx.roundRect(W - w - H * 0.05, H * 0.045, w, H * 0.045, H * 0.022); ctx.fillStyle = 'rgba(255,247,232,.8)'; ctx.fill();
+  ctx.fillStyle = INK; ctx.fillText(lbl, W - H * 0.07, H * 0.068);
+}
+function drawCam(x, y, h) {
+  if (!camOn || video.readyState < 2) return;
+  const w = h * (video.videoWidth / video.videoHeight || 4 / 3);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, w, h, h * 0.06); ctx.clip();
+  ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, w, h); ctx.restore();
+  const lm = fakeLm || lastLm;
+  if (lm) for (const i of [11, 12, 15, 16]) { if ((lm[i].visibility ?? 1) < C.vis) continue; ell(ctx, x + (1 - lm[i].x) * w, y + lm[i].y * h, h * 0.03, h * 0.03); ctx.fillStyle = i > 14 ? '#FFD36A' : '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke(); }
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, h * 0.06); ctx.lineWidth = 5; ctx.strokeStyle = body.present ? '#3bd16f' : INK; ctx.stroke();
+}
+function shade(a = 0.35) { ctx.fillStyle = `rgba(53,68,90,${a})`; ctx.fillRect(0, 0, W, H); }
+function render(t) {
+  ctx.drawImage(bg, 0, 0, W, H);
+  drawClouds(t);
+  for (const f of G.flowers) drawFlower(ctx, f.x, f.y, f.s, f.col, f.t / 0.6);
+  // gelembung hiasan dari tongkat Bubu
+  for (const d of G.deco) { if (!d.x) continue; ctx.globalAlpha = clamp(d.life / 1, 0, 0.9); ell(ctx, d.x, d.y, d.r, d.r); ctx.fillStyle = COL.bubbles[d.ci] + '99'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.globalAlpha = 1; }
+  drawBubu(ctx, W * 0.11, H * 0.95, H * 0.19, t);
+  for (const b of G.bubbles) drawBubble(b, t);
+  for (const f of G.blooms) { const k = clamp(f.t / 0.5, 0, 1); ctx.globalAlpha = clamp((2 - f.t) / 0.4, 0, 1); drawFlower(ctx, f.x, f.y + H * 0.06 * k, H * 0.07, f.col, k); ctx.globalAlpha = 1; }
+  for (const p of G.pipis) { const x = p.x + p.dir * p.t * H * 0.18 + Math.sin(p.t * 2) * H * 0.05, y = p.y - p.t * H * 0.08 + Math.sin(p.t * 3) * H * 0.04; ctx.globalAlpha = clamp((6 - p.t) / 0.8, 0, 1); drawPipi(ctx, x, y, H * 0.07, t, p.dir); ctx.globalAlpha = 1; }
+  for (const p of G.parts) {
+    const a = clamp(p.life / (p.max * 0.6), 0, 1); ctx.globalAlpha = a;
+    if (p.kind === 'ring') { const k = 1 - p.life / p.max; ell(ctx, p.x, p.y, p.r * (1 + k * 0.6), p.r * (1 + k * 0.6)); ctx.lineWidth = Math.max(2, p.r * 0.12 * (1 - k)); ctx.strokeStyle = p.col; ctx.stroke(); }
+    else if (p.kind === 'star') { starPath(ctx, p.x, p.y, p.size * 1.6); ctx.fillStyle = p.col; ctx.fill(); }
+    else { ell(ctx, p.x, p.y, p.size, p.size); ctx.fillStyle = p.col; ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  drawCursors();
+  drawHUD(t);
+  if (G.state === 'end') { drawPipi(ctx, W * 0.11 + H * 0.17, H * 0.68 + Math.sin(t * 2) * H * 0.02, H * 0.06, t, -1); }
+
+  if (G.state === 'loading') { shade(); text(G.status || 'Menyalakan kamera…', W / 2, H * 0.45, H * 0.06); text('Pertama kali bisa agak lama, tunggu ya', W / 2, H * 0.54, H * 0.034, '#FFE9A8'); }
+  if (G.state === 'setup') {
+    shade();
+    const ch = Math.min(H * 0.56, (W - 32) * 0.75), cw = ch * (video.videoWidth / video.videoHeight || 4 / 3);
+    drawCam(W / 2 - cw / 2, H * 0.2, ch);
+    const ok = body.present && HANDS.some(h => h.valid);
+    text(ok ? 'Bagus! Tahan sebentar…' : 'Berdiri di depan kamera, ya!', W / 2, H * 0.09, H * 0.065);
+    text(ok ? '' : 'Mundur sampai kepala, bahu dan tangan kelihatan', W / 2, H * 0.155, H * 0.032, '#FFE9A8');
+    const p = clamp(G.calibT / 1.0, 0, 1), bw = Math.min(cw, W * 0.5), by = H * 0.2 + ch + H * 0.03;
+    ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, by, bw, H * 0.03, H * 0.015); fs(ctx, '#FFF7E8', 3);
+    if (p > 0.02) { ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2 + 3, by + 3, (bw - 6) * p, H * 0.03 - 6, H * 0.01); ctx.fillStyle = '#3bd16f'; ctx.fill(); }
+    text('Tekan OK untuk lanjut', W / 2, H - H * 0.04, H * 0.028);
+  }
+  if (G.state === 'paused' && G.autoPause) {
+    shade(0.45); text('Kita istirahat sebentar, ya', W / 2, H * 0.4, H * 0.07, '#FFE9A8');
+    text('Berdiri lagi di depan kamera untuk lanjut', W / 2, H * 0.5, H * 0.038);
+  }
+  if (G.state === 'tutorial' && !G.tutDone) text('Sentuh gelembungnya!', W / 2, H * 0.12, H * 0.06, '#fff');
+  if (G.info) {
+    const lines = [`mode ${G.mode} | pose fps ${poseFps}`, `badan ${body.present ? 'terlihat' : 'TIDAK'} | ${body.dbg}`, `tangan kiri ${HANDS[0].valid ? 'ya' : '-'} kanan ${HANDS[1].valid ? 'ya' : '-'}`,
+      `gelembung ${G.bubbles.length}/${G.maxActive} | pecah ${G.pops}`, `bantuan ukuran ×${G.adapt.size.toFixed(2)} kecepatan ×${G.adapt.speed.toFixed(2)}`, `waktu ${G.time.toFixed(0)}/${settings.dur}`];
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(10, H * 0.14, 430, lines.length * 22 + 14);
+    ctx.font = '600 15px ui-monospace,monospace'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    lines.forEach((l, i) => ctx.fillText(l, 20, H * 0.14 + 8 + i * 22));
+    if (G.state !== 'setup') drawCam(W - H * 0.3, H - H * 0.22, H * 0.18);
+  }
+}
+
+/* ================= Alur layar ================= */
+function show(id, on) { $(id).hidden = !on; }
+function hideAll() { ['#home', '#settings', '#pause', '#end'].forEach(id => show(id, false)); }
+function toHome() {
+  G.state = 'home'; musicStop(); resetSession(); hideAll(); show('#home', true); bubuPlay('wave', 1.5);
+  if (!handOn() && G.mode === 'cam') stopCamera();
+  $('#btnStart').focus();
+}
+async function startGame() {
+  ac(); hideAll(); $('#err').hidden = true; resetSession();
+  if (G.mode === 'mouse') { beginTutorial(); return; }
+  G.state = 'loading'; G.status = 'Menyalakan kamera…';
+  try { await bootCamera(); if (G.state === 'loading') { G.state = 'setup'; G.calibT = 0; sayK('berdiri'); } }
+  catch (e) {
+    console.error(e); G.state = 'home'; show('#home', true);
+    const msg = e && e.name === 'NotAllowedError' ? 'Izin kamera ditolak. Klik ikon kamera di address bar lalu izinkan.'
+      : e && e.name === 'NotFoundError' ? 'Kamera tidak ditemukan. Cek kabel USB webcam.'
+      : e && e.message && /import|fetch|Failed/i.test(e.message) ? 'AI pendeteksi gerak gagal dimuat. Pastikan ada internet untuk pertama kali.'
+      : 'Kamera belum bisa dipakai: ' + (e && e.message ? e.message : e);
+    $('#err').textContent = msg + ' Bisa juga coba lewat Pengaturan → "Coba pakai mouse".'; $('#err').hidden = false;
+  }
+}
+function beginTutorial() {
+  G.state = 'tutorial'; G.tutT = 0; G.tutDone = 0; hideAll();
+  spawnBubble({ x: W * 0.56, y: H * 0.45, r: 0.11 * (SIZE_MUL[settings.size] || 1), vy: 0, life: 1e9, type: 'normal', ci: 0, tut: true });
+  sayK('tutorial'); bubuPlay('reach', 2);
+}
+function startPlay() { G.state = 'play'; G.time = 0; G.spawnT = 0.6; G.lastPop = G.clock; G.lastHelp = G.clock; musicStart(); }
+function pauseManual() { if (!['play', 'tutorial'].includes(G.state)) return; G.prevState = G.state; G.state = 'paused'; G.autoPause = false; musicStop(); show('#pause', true); $('#btnResume').focus(); }
+function resumeManual() { show('#pause', false); G.state = G.prevState || 'play'; body.lostT = 0; if (G.state === 'play') musicStart(); }
+function celebrate() {
+  G.state = 'end'; musicStop(); sfx.fanfare(); G.bubbles = [];
+  bubuPlay('goodbye', 2); sayK('selesai');
+  for (let i = 0; i < 10; i++) G.flowers.push({ x: W * (0.26 + i * 0.07 + Math.random() * 0.02), y: H * rand(0.88, 0.97), col: COL.bubbles[i % 5], t: -i * 0.15, s: H * rand(0.05, 0.07) });
+  $('#endInfo').textContent = `${G.pops} gelembung dipecahkan · ${G.stars} bintang`;
+  setTimeout(() => { if (G.state === 'end') { show('#end', true); $('#btnAgain').focus(); } }, 2600);
+}
+
+/* ================= Menu & tombol ================= */
+const sel = { sDur: 'dur', sSize: 'size', sReach: 'reach', sMusic: 'music', sSfx: 'sfx', sVoice: 'voice' };
+for (const [id, key] of Object.entries(sel)) {
+  const el = $('#' + id); el.value = String(settings[key]);
+  if (el.selectedIndex < 0) el.selectedIndex = 1;
+  el.addEventListener('change', () => { const v = el.value; settings[key] = isNaN(Number(v)) ? v : Number(v); store.set(key, settings[key]); applyVol(); });
+}
+$('#sCam').addEventListener('change', e => { settings.cam = e.target.value; store.set('cam', settings.cam); stopCamera(); });
+$('#btnStart').addEventListener('click', () => { G.mode = 'cam'; startGame(); });
+$('#btnSet').addEventListener('click', () => { ac(); show('#home', false); show('#settings', true); G.state = 'settings'; $('#sDur').focus(); });
+$('#btnSetDone').addEventListener('click', () => { show('#settings', false); toHome(); });
+$('#btnMouse').addEventListener('click', () => { G.mode = 'mouse'; startGame(); });
+$('#btnResume').addEventListener('click', resumeManual);
+$('#btnQuit').addEventListener('click', () => { show('#pause', false); celebrate(); });
+$('#btnAgain').addEventListener('click', () => { startGame(); });
+$('#btnHome').addEventListener('click', () => { G.mode = 'cam'; toHome(); });
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = performance.now(); });
+if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) listCameras();
+
+// remote TV / keyboard
+const BACK = ['Escape', 'Backspace', 'GoBack', 'BrowserBack'], OKK = ['Enter', ' ', 'p', 'P'];
+addEventListener('keydown', e => {
+  const k = e.key; ac();
+  if ((k === 'i' || k === 'I')) { G.info = !G.info; return; }
+  if (G.state === 'setup') { if (OKK.includes(k)) { e.preventDefault(); beginTutorial(); } if (BACK.includes(k)) { e.preventDefault(); toHome(); } return; }
+  if (G.state === 'loading') { if (BACK.includes(k)) { e.preventDefault(); toHome(); } return; }
+  if (G.state === 'play' || G.state === 'tutorial') { if (OKK.includes(k) || BACK.includes(k)) { e.preventDefault(); pauseManual(); } return; }
+  if (G.state === 'paused' && G.autoPause) { if (OKK.includes(k) || BACK.includes(k)) { e.preventDefault(); G.autoPause = false; show('#pause', true); $('#btnResume').focus(); } return; }
+  if (G.state === 'paused' && BACK.includes(k)) { e.preventDefault(); resumeManual(); return; }
+  if (G.state === 'home' && BACK.includes(k)) { e.preventDefault(); location.href = '../'; return; }
+  if (G.state === 'settings' && BACK.includes(k) && document.activeElement?.tagName !== 'SELECT') { e.preventDefault(); show('#settings', false); toHome(); return; }
+  // pindah fokus dengan panah di panel yang terlihat
+  const scr = ['#home', '#settings', '#pause', '#end'].map(s => $(s)).find(s => !s.hidden);
+  if (!scr) return;
+  const a = document.activeElement, vert = k === 'ArrowUp' || k === 'ArrowDown', horiz = k === 'ArrowLeft' || k === 'ArrowRight';
+  if (!vert && !horiz) return;
+  if (a?.tagName === 'SELECT' && vert) return;
+  const items = [...scr.querySelectorAll('button, select, a')].filter(el => el.offsetParent !== null);
+  let i = items.indexOf(a); i = (k === 'ArrowRight' || k === 'ArrowDown') ? i + 1 : i - 1;
+  if (i < 0) i = items.length - 1; if (i >= items.length) i = 0; items[i]?.focus(); e.preventDefault();
+});
+
+/* ================= Mulai ================= */
+addEventListener('resize', resize); resize();
+// kursor tangan di menu (Taman Bermain): kamera langsung menyala supaya anak bisa memilih "Mulai" pakai tangan
+const hand = handOn() ? createHand({ video }) : null;
+if (hand) bootCamera().catch(e => { console.warn(e); hand.error('Kamera belum bisa dipakai. Pakai remote dulu ya.'); });
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  update(dt, now); render(now / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+$('#btnStart').focus(); bubuPlay('wave', 1.5);
+// sapaan Bubu sekali di menu (kalau browser sudah mengizinkan suara)
+setTimeout(async () => { if (G.state === 'home' && ac() && AC.state === 'running') { await voicesReady; if (G.state === 'home') sayK('halo'); } }, 800);
+window.__gel = { G, HANDS, B, VBUF, setFake(lm) { fakeLm = lm; }, spawnBubble, settings };   // untuk uji coba otomatis
+</script>
+</body>
+</html>

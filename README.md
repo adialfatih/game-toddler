@@ -1,6 +1,6 @@
 # Taman Bermain: game gerak untuk balita
 
-Game yang dimainkan dengan **gerakan badan** di depan kamera dan ditampilkan di **TV**. Anak melompat, bergeser, dan jongkok, lalu karakter di layar ikut bergerak.
+Game yang dimainkan dengan **gerakan badan** di depan kamera dan ditampilkan di **TV**. Anak melompat, bergeser, jongkok, atau menyentuh gelembung dengan tangan, lalu game di layar ikut bergerak.
 
 ![Kelinci Lari](kelinci-lompat/sampul.jpg)
 
@@ -59,10 +59,13 @@ Kalau kursornya tidak muncul, tekan **I** untuk melihat angka deteksi.
 | Back / Esc | kembali ke menu |
 | I | info deteksi kamera |
 
-Di menu ada pilihan **Main pakai tombol** untuk main tanpa kamera.
+Tabel di atas untuk Kelinci Lari. Di menu Kelinci Lari ada pilihan **Main pakai tombol** untuk main tanpa kamera.
+
+Di **Taman Gelembung**, anak cukup menggerakkan tangan. Remote dipakai orang tua: OK = jeda, Back = kembali. Di Pengaturan ada **Coba pakai mouse** untuk mencoba tanpa kamera.
 
 ## Game
 
+- **Taman Gelembung**: sentuh gelembung dengan tangan kiri atau kanan. Ada Bubu si beruang dan Pipi si kupu-kupu. Tanpa kalah, cocok untuk anak 3 tahun.
 - **Kelinci Lari Versi 2**: lari ke depan di 3 jalur. Lompati kayu, geser menghindari batu, jongkok di bawah bendera. Ada bintang pelangi untuk mode SUPER.
 - **Kelinci Lari Versi 1**: lari di tempat supaya karakter berlari, lompat untuk melewati rintangan.
 
