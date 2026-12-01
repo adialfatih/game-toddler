@@ -1,0 +1,98 @@
+[
+ {
+  "name": "kiri-1_a",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Geser ke kiri!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "kiri-1_b",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Geser ke kiri!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "kiri-2_a",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Ayo, ke kiri!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "kiri-2_b",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Ayo, ke kiri!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "kanan-1_a",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Geser ke kanan!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "kanan-1_b",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Geser ke kanan!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "kanan-2_a",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Ayo, ke kanan!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "kanan-2_b",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Ayo, ke kanan!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "jongkok-1_a",
+  "voice": "excited and urgent, loud and playful",
+  "text": "Jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "jongkok-1_b",
+  "voice": "excited and urgent, loud and playful",
+  "text": "Jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "jongkok-2_a",
+  "voice": "excited and urgent, loud and playful",
+  "text": "Ayo jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "jongkok-2_b",
+  "voice": "excited and urgent, loud and playful",
+  "text": "Ayo jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "jongkok-3_a",
+  "voice": "playful warning, giggly",
+  "text": "Awas kepala, jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "jongkok-3_b",
+  "voice": "playful warning, giggly",
+  "text": "Awas kepala, jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "mulai-1_a",
+  "voice": "cheerful and warm, explaining to a small child",
+  "text": "Kita lari ke depan ya! Ada batang kayu, lompat. Ada batu, geser. Ada dahan, jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "mulai-1_b",
+  "voice": "cheerful and warm, explaining to a small child",
+  "text": "Kita lari ke depan ya! Ada batang kayu, lompat. Ada batu, geser. Ada dahan, jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ }
+]

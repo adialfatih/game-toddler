@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taman Bermain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b2a20;--paper:#fffaf0;--accent:#ff7a3d;--muted:#7a6656;--focus:#1f7aff;color-scheme:light}
+html,body{margin:0;min-height:100%;background:linear-gradient(#79c6f3,#e3f5ff 60%,#86d073 60%);background-attachment:fixed;color:var(--ink);font-family:"Nunito",system-ui,sans-serif}
+main{min-height:100vh;box-sizing:border-box;padding:5vh 16px;display:flex;flex-direction:column;align-items:center;gap:4vh}
+header{text-align:center}
+h1{font:800 clamp(48px,10vh,110px)/1 "Baloo 2","Comic Sans MS",sans-serif;margin:0;color:var(--accent);-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill}
+header p{margin:.8vh 0 0;font-weight:800;font-size:clamp(18px,3vh,30px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),420px));justify-content:center;gap:clamp(16px,3vw,36px);width:100%;max-width:1200px}
+.game{display:flex;flex-direction:column;background:var(--paper);border:5px solid var(--ink);border-radius:28px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 8px 0 var(--ink);transition:transform .15s,background .15s}
+.game img,.game .blank{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:5px solid var(--ink);background:#bfe8ff}
+.game .blank{display:grid;place-items:center;font:800 clamp(60px,10vh,110px)/1 "Baloo 2",sans-serif;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.info{padding:clamp(12px,2vh,22px)}
+.game b{display:block;font:800 clamp(28px,4.6vh,46px)/1.05 "Baloo 2","Comic Sans MS",sans-serif;color:var(--accent);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+.info>span{display:block;margin-top:.8vh;font-weight:800;font-size:clamp(14px,2vh,19px);color:var(--muted)}
+.new{display:inline-block;background:#3bd16f;color:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 10px;font:800 .45em/1.6 "Nunito",sans-serif;-webkit-text-stroke:0;vertical-align:middle}
+a.game:hover,a.game:focus-visible{transform:translateY(-8px);background:#fff1b8}
+a.game:focus-visible{outline:8px solid var(--focus);outline-offset:4px}
+.toggle{margin-top:1.6vh;font:800 clamp(16px,2.4vh,24px)/1 "Baloo 2","Comic Sans MS",sans-serif;padding:.5em 1.1em;border:4px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 5px 0 var(--ink)}
+.toggle[aria-pressed="true"]{background:#3bd16f;color:#fff}
+.toggle:focus-visible{outline:7px solid var(--focus);outline-offset:3px}
+.soon{opacity:.6;box-shadow:0 8px 0 rgba(59,42,32,.4);border-style:dashed}
+@media (prefers-reduced-motion:reduce){.game{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Taman Bermain</h1>
+    <p>Pilih game!</p>
+    <button id="btnTangan" class="toggle" type="button">✋ Pilih pakai tangan: Mati</button>
+  </header>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+/* ===== DAFTAR GAME =====
+   Game baru: buat folder di sebelah file ini, lalu tambahkan satu baris di sini.
+   folder = nama folder game (dibuka: folder/index.html)
+   sampul = gambar 16:9 di dalam folder game (boleh dikosongkan → tampil emoji)
+   baru   = true untuk menampilkan label BARU */
+const GAMES = [
+  { folder: 'kelinci-lompat', judul: 'Kelinci Lari', ket: 'Lompat, geser, jongkok di depan kamera!', sampul: 'sampul.jpg', emoji: '🐰', baru: true },
+];
+
+const grid = document.getElementById('grid');
+for (const g of GAMES) {
+  const a = document.createElement('a'); a.className = 'game'; a.href = g.folder + '/'; a.dataset.tangan = '';
+  if (g.sampul) { const img = document.createElement('img'); img.src = g.folder + '/' + g.sampul; img.alt = ''; a.append(img); }
+  else { const d = document.createElement('div'); d.className = 'blank'; d.textContent = g.emoji || '🎮'; a.append(d); }
+  const info = document.createElement('div'); info.className = 'info';
+  const b = document.createElement('b'); b.textContent = g.judul + ' ';
+  if (g.baru) { const n = document.createElement('span'); n.className = 'new'; n.textContent = 'BARU'; b.append(n); }
+  const s = document.createElement('span'); s.textContent = g.ket;
+  info.append(b, s); a.append(info); grid.append(a);
+}
+// kartu "segera hadir"
+const soon = document.createElement('div'); soon.className = 'game soon'; soon.setAttribute('aria-hidden', 'true');
+soon.innerHTML = '<div class="blank">?</div><div class="info"><b>Game berikutnya</b><span>Segera hadir…</span></div>';
+grid.append(soon);
+
+// remote TV: panah pindah kartu, OK masuk
+const items = [...grid.querySelectorAll('a.game'), document.getElementById('btnTangan')];
+items[0]?.focus();
+addEventListener('keydown', e => {
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) || !items.length) return;
+  const i = Math.max(0, items.indexOf(document.activeElement));
+  const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+  items[(i + step + items.length) % items.length].focus(); e.preventDefault();
+});
+</script>
+<script type="module">
+// ✋ kursor tangan: anak memilih game dengan mengangkat tangan ke arah kartu lalu menahannya
+import { createHand, handOn, setHandOn } from './tangan.js';
+const btn = document.getElementById('btnTangan');
+const sync = () => { btn.textContent = '✋ Pilih pakai tangan: ' + (handOn() ? 'Nyala' : 'Mati'); btn.setAttribute('aria-pressed', String(handOn())); };
+sync();
+if (handOn()) createHand({ standalone: true });
+btn.addEventListener('click', () => {
+  const on = !handOn(); setHandOn(on);
+  if (on) { sync(); createHand({ standalone: true }); } else location.reload();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+[
+ {
+  "name": "_anchor",
+  "voice": "A cheerful, bright young woman voice, playful and energetic like a children's TV show host, warm big smile, expressive, clear articulation",
+  "text": "Halo teman-teman! Ayo kita bermain bersama kelinci di hutan yang ceria. Siap? Kita lari dan lompat sama-sama ya!"
+ },
+ {
+  "name": "tiga-1",
+  "voice": "clear and playful, building excitement",
+  "text": "Tiga!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "dua-1",
+  "voice": "clear and playful, building excitement",
+  "text": "Dua!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "satu-1",
+  "voice": "clear and playful, very excited",
+  "text": "Satu!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "ayo-1",
+  "voice": "energetic and encouraging, cheering",
+  "text": "Ayo lari!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "ayo-2",
+  "voice": "energetic and encouraging, cheering",
+  "text": "Ayo, lari yang kencang!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "ayo-3",
+  "voice": "energetic and encouraging, cheering",
+  "text": "Lari, lari, lari!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "lompat-1",
+  "voice": "excited and urgent, loud and bouncy",
+  "text": "Lompat!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "lompat-2",
+  "voice": "excited and urgent, loud and bouncy",
+  "text": "Ayo lompat!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "lompat-3",
+  "voice": "excited and urgent, loud and bouncy",
+  "text": "Hop! Lompat!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "ups-1",
+  "voice": "playful, gently surprised, funny and comforting",
+  "text": "Uups!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "ups-2",
+  "voice": "playful, gently surprised, funny and comforting",
+  "text": "Aduh, tersandung!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "ups-3",
+  "voice": "playful, gently surprised, funny and comforting",
+  "text": "Uups! Tidak apa-apa, ayo lagi!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "mana-1",
+  "voice": "curious and playful, calling a child",
+  "text": "Lho, mana kamu? Berdiri di depan kamera ya!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "hebat-1",
+  "voice": "very proud and excited, cheering",
+  "text": "Hebat!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "hebat-2",
+  "voice": "very proud and excited, cheering",
+  "text": "Pintar sekali!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "hebat-3",
+  "voice": "very proud and excited, cheering",
+  "text": "Wah, keren!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "berdiri-1",
+  "voice": "warm and welcoming, friendly",
+  "text": "Halo! Berdiri di depan kamera ya!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "selesai-1",
+  "voice": "celebrating, joyful cheering, very happy",
+  "text": "Horee! Selesai! Kamu hebat sekali!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "nyam-1",
+  "voice": "happy and cute, enjoying tasty food",
+  "text": "Nyam nyam!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "nyam-2",
+  "voice": "happy and cute, enjoying tasty food",
+  "text": "Hmm, enak!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "nyam-3",
+  "voice": "happy and cute, enjoying tasty food",
+  "text": "Nyam!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "yeay-1",
+  "voice": "delighted and excited, cheering",
+  "text": "Yeay!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "yeay-2",
+  "voice": "delighted and excited, cheering",
+  "text": "Hore, berhasil!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "yeay-3",
+  "voice": "delighted and excited, cheering",
+  "text": "Wiii, tinggi sekali!",
+  "ref": "alat-suara/suara-dasar.wav"
+ }
+]

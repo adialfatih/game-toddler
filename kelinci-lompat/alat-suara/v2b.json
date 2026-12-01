@@ -1,0 +1,38 @@
+[
+ {
+  "name": "kiri-1_c",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Geser, ke kiri!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "kiri-1_d",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Geser, ke kiri!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "kiri-1_e",
+  "voice": "excited and urgent, clear and bouncy",
+  "text": "Geser, ke kiri!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "jongkok-2_c",
+  "voice": "excited and urgent, loud and playful",
+  "text": "Ayo, jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "jongkok-2_d",
+  "voice": "excited and urgent, loud and playful",
+  "text": "Ayo, jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ },
+ {
+  "name": "jongkok-2_e",
+  "voice": "excited and urgent, loud and playful",
+  "text": "Ayo, jongkok!",
+  "ref": "alat-suara/suara-dasar.wav"
+ }
+]

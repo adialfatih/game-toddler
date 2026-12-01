@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kelinci Lari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3b2a20;--accent:#ff7a3d;--focus:#1f7aff;color-scheme:light}
+html,body{margin:0;min-height:100%;background:linear-gradient(#79c6f3,#e3f5ff 55%,#86d073 55%);color:var(--ink);font-family:"Nunito",system-ui,sans-serif}
+main{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:4vh 16px;box-sizing:border-box}
+h1{font:800 clamp(44px,9vh,96px)/1 "Baloo 2","Comic Sans MS",sans-serif;margin:0;color:var(--accent);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-align:center}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,380px));gap:clamp(14px,3vw,36px)}
+@media (max-width:640px){.pick{grid-template-columns:1fr}}
+a{display:block;background:#fffaf0;border:5px solid var(--ink);border-radius:28px;padding:clamp(16px,3vh,30px);text-decoration:none;color:var(--ink);box-shadow:0 8px 0 var(--ink);transition:transform .15s}
+a:hover,a:focus-visible{transform:translateY(-6px);background:#fff1b8}
+a:focus-visible{outline:7px solid var(--focus);outline-offset:4px}
+a b{display:block;font:800 clamp(28px,5vh,48px)/1.05 "Baloo 2","Comic Sans MS",sans-serif;color:var(--accent);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
+a span{display:block;margin-top:1vh;font-weight:800;font-size:clamp(15px,2.2vh,21px)}
+a small{display:block;margin-top:.8vh;font-size:clamp(13px,1.8vh,17px);color:#7a6656}
+.new{display:inline-block;background:#3bd16f;color:#fff;border:3px solid var(--ink);border-radius:999px;padding:0 10px;font:800 .5em/1.6 "Nunito",sans-serif;-webkit-text-stroke:0;vertical-align:middle}
+a.home{padding:.4em 1.1em;border-radius:999px;font:800 clamp(18px,2.8vh,26px)/1 "Baloo 2","Comic Sans MS",sans-serif;box-shadow:0 5px 0 var(--ink)}
+@media (prefers-reduced-motion:reduce){a{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kelinci Lari</h1>
+  <div class="pick">
+    <a href="v2.html" id="v2" data-tangan><b>Versi 2 <span class="new">BARU</span></b><span>Lari ke depan</span><small>Lompat, geser kiri/kanan, jongkok. Jalannya maju sendiri.</small></a>
+    <a href="v1.html" id="v1" data-tangan><b>Versi 1</b><span>Lari ke samping</span><small>Lari di tempat supaya karakter berlari, lompat untuk melompat.</small></a>
+  </div>
+  <a href="../" id="home" class="home" data-tangan>🏠 Halaman utama</a>
+</main>
+<script>
+// remote TV: panah pindah pilihan, OK masuk, Back/Esc ke halaman semua game
+const items = ['v2', 'v1', 'home'].map(id => document.getElementById(id));
+items[0].focus();
+addEventListener('keydown', e => {
+  if (['Escape', 'Backspace', 'GoBack', 'BrowserBack'].includes(e.key)) { e.preventDefault(); location.href = '../'; return; }
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+  const i = Math.max(0, items.indexOf(document.activeElement));
+  const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+  items[(i + step + items.length) % items.length].focus(); e.preventDefault();
+});
+</script>
+<script type="module">
+import { createHand, handOn } from '../tangan.js';
+if (handOn()) createHand({ standalone: true });
+</script>
+</body>
+</html>
