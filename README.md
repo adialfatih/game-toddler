@@ -60,12 +60,20 @@ Kalau kursornya tidak muncul, tekan **I** untuk melihat angka deteksi.
 | ← → | geser kiri / kanan |
 | ↑ / OK / Spasi | lompat |
 | ↓ (tahan) | jongkok |
-| Back / Esc | kembali ke menu |
+| Back / Esc / P | jeda |
 | I | info deteksi kamera |
 
 Tabel di atas untuk Kelinci Lari. Di menu Kelinci Lari ada pilihan **Main pakai tombol** untuk main tanpa kamera.
 
-Di **Taman Gelembung**, anak cukup menggerakkan tangan. Orang tua bisa menjeda lewat tombol **⏸ Jeda** di pojok kanan atas (klik pakai mouse) atau OK di remote. Dari popup jeda bisa lanjut main atau kembali ke halaman utama. Back = kembali. Di Pengaturan ada **Coba pakai mouse** untuk mencoba tanpa kamera.
+## Jeda tanpa mouse
+
+Kedua game punya tombol **⏸ Jeda** di pojok kanan atas. Popup jeda berisi **Lanjut main** dan **Halaman utama** (Kelinci Lari juga **Ganti karakter**).
+
+- **Anak keluar dari kamera lebih dari 5 detik** → popup jeda muncul sendiri.
+- Pilihan di popup bisa dipilih dengan **kursor tangan**: angkat tangan, arahkan ke pilihan, tahan sekitar 1,5 detik.
+- Pakai remote: Back / Esc untuk jeda, panah + OK untuk memilih, Back lagi untuk lanjut main.
+
+Di **Taman Gelembung**, anak cukup menggerakkan tangan. Untuk jeda di Gelembung, remote memakai OK / Back. Di Pengaturan ada **Coba pakai mouse** untuk mencoba tanpa kamera.
 
 ## Game
 

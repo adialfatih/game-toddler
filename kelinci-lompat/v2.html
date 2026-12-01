@@ -43,6 +43,10 @@ select,input{font:700 16px var(--body);padding:8px 10px;border:3px solid var(--i
 .btn.alt{background:#fff;color:var(--ink)}
 .btn.small{font-size:clamp(14px,2vh,18px);box-shadow:0 4px 0 var(--ink)}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+#btnPause{position:fixed;top:2.5vh;right:2.5vh;z-index:5;font-size:clamp(16px,2.6vh,26px);padding:.45em 1em;background:rgba(255,250,240,.92);color:var(--ink)}
+#pause .panel{max-width:560px;text-align:center}
+#pause .actions{flex-direction:column;align-items:stretch}
+#pause .actions .btn{display:flex;justify-content:center;align-items:center}
 .tip{font-size:clamp(13px,1.7vh,16px);color:var(--muted);margin:1.8vh 0 0;line-height:1.45;max-width:80ch}
 .tip b{color:var(--ink)}
 .err{color:#c0392b;font-weight:800;margin:1.2vh 0 0}
@@ -91,6 +95,19 @@ select,input{font:700 16px var(--body);padding:8px 10px;border:3px solid var(--i
     <p id="err" class="err" hidden></p>
     <p class="tip"><b>Persiapan:</b> kamera setinggi pinggang, 2–3 meter dari pemain, ruangan terang. Sisakan ruang kosong selangkah ke kiri dan ke kanan.
       <b>Tombol:</b> ← → = geser, ↑ / OK / Spasi = lompat, ↓ = jongkok, Back / Esc = menu, I = info deteksi.</p>
+  </div>
+</div>
+
+<button id="btnPause" class="btn alt" type="button" hidden title="Jeda (Back / Esc di remote)">⏸ Jeda</button>
+
+<div id="pause" class="screen" hidden>
+  <div class="panel">
+    <h2>Jeda</h2>
+    <div class="actions">
+      <button id="btnResume" class="btn" type="button" data-tangan>▶ Lanjut main</button>
+      <button id="btnPauseMenu" class="btn alt" type="button" data-tangan>Ganti karakter</button>
+      <a href="../" class="btn alt" data-tangan>🏠 Halaman utama</a>
+    </div>
   </div>
 </div>
 
@@ -637,7 +654,7 @@ function onBodyZone(z) { if (G.state === 'play' || G.state === 'countdown') G.wa
 function legsVisible(lm) { const v = i => lm && lm[i] && (lm[i].visibility ?? 1) > 0.5; return lm && v(11) && v(12) && v(23) && v(24) && (v(25) || v(26)); }
 
 /* ================= Status game ================= */
-const G = { state: 'menu', mode: 'cam', status: '', dist: 0, menuDist: 0, wantLane: 0 };
+const G = { state: 'menu', mode: 'cam', popup: false, status: '', dist: 0, menuDist: 0, wantLane: 0 };
 const P = {};
 let firstPlay = true;
 function resetGame() {
@@ -751,9 +768,11 @@ function update(dt, now) {
     } catch (e) { console.warn(e); }
   }
   if (now - poseFpsT > 1000) { poseFps = poseCount; poseCount = 0; poseFpsT = now; }
-  if (hand) {   // kursor tangan hanya di menu dan layar akhir
-    const menuish = (G.state === 'menu' && !$('#menu').hidden) || (G.state === 'end' && !$('#end').hidden);
-    hand.setActive(menuish); if (menuish) hand.feed(lastLm);
+  if (hand) {   // kursor tangan di menu dan layar akhir (kalau setelan tangan nyala), dan selalu di popup jeda
+    const menuish = HAND_MENU && ((G.state === 'menu' && !$('#menu').hidden) || (G.state === 'end' && !$('#end').hidden));
+    const on = menuish || (G.popup && G.mode === 'cam');
+    hand.preview = !G.popup;   // saat main, game sudah menampilkan kameranya sendiri
+    hand.setActive(on); if (on) hand.feed(lastLm);
   }
   M.flash = Math.max(0, M.flash - dt);
   G.blinkT -= dt; if (G.blinkT < 0) { G.blink = 0.13; G.blinkT = 2 + Math.random() * 3; }
@@ -767,6 +786,7 @@ function update(dt, now) {
   G.countPop = Math.max(0, G.countPop - dt * 4);
 
   if (G.state === 'menu' || G.state === 'loading') { G.menuDist += dt * 3; G.phase += dt * 10; return; }
+  if (G.popup) return;   // popup jeda terbuka: game berhenti
   if (G.state === 'calib') {
     if (legsVisible(lastLm)) G.calibT += dt; else G.calibT = Math.max(0, G.calibT - dt * 2);
     if (G.calibT > 1.2) { M.base = M.hip; M.shBase = M.sh; M.cx0 = M.cx; M.zone = 0; beginCountdown(true); }
@@ -800,6 +820,7 @@ function update(dt, now) {
     if (!M.present) G.absentT += dt; else G.absentT = 0;
     const was = G.paused; G.paused = G.absentT > 1.2;
     if (G.paused && !was) sayK('mana');
+    if (G.absentT > AWAY_MENU) { openPause(); return; }   // lama tidak terlihat → popup jeda
   }
   if (G.paused) return;
   if (G.hitStop > 0) { G.hitStop -= dt; dt *= 0.1; }   // jeda sekejap saat menghancurkan rintangan
@@ -1144,10 +1165,20 @@ function endGame() {
   setTimeout(() => { if (G.state === 'end') { show('#end', true); $('#again').focus(); } }, 900);
 }
 function toMenu() {
-  G.state = 'menu'; show('#end', false); show('#menu', true); keys.down = false;
+  G.state = 'menu'; G.popup = false; show('#pause', false); show('#end', false); show('#menu', true); keys.down = false;
   try { speechSynthesis.cancel(); } catch (e) {}
   $('#btnStart').focus();
 }
+const AWAY_MENU = 5;   // detik anak tidak terlihat sebelum popup jeda muncul sendiri
+function openPause() {
+  if (G.popup || !['play', 'countdown'].includes(G.state)) return;
+  G.popup = true; G.paused = false; for (const k in keys) keys[k] = false;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  show('#pause', true); $('#btnResume').focus();
+}
+function resumePause() { G.popup = false; G.paused = false; G.absentT = 0; show('#pause', false); }
+// tombol jeda di pojok kanan atas: hanya saat main dan popup belum terbuka
+function syncPauseBtn() { const on = !DEMO && ['play', 'countdown'].includes(G.state) && !G.popup; if ($('#btnPause').hidden === on) $('#btnPause').hidden = !on; }
 async function startCam() {
   ac(); readOpts();
   $('#err').hidden = true;
@@ -1203,10 +1234,14 @@ $('#btnStart').addEventListener('click', startCam);
 $('#btnKeys').addEventListener('click', () => { ac(); readOpts(); G.mode = 'keys'; beginCountdown(); });
 $('#again').addEventListener('click', () => { ac(); if (G.mode === 'cam' && camOn) beginCalib(); else beginCountdown(); });
 $('#toMenu').addEventListener('click', toMenu);
+$('#btnPause').addEventListener('click', e => { e.currentTarget.blur(); ac(); openPause(); });
+$('#btnResume').addEventListener('click', resumePause);
+$('#btnPauseMenu').addEventListener('click', toMenu);
 if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) listCameras();
 // mode tangan: kamera langsung menyala di menu supaya anak bisa memilih pakai tangan
-const hand = handOn() && !DEMO ? createHand({ video }) : null;
-if (hand) bootCamera().then(() => { G.status = ''; }).catch(e => { console.warn(e); hand.error('Kamera belum bisa dipakai. Pakai remote dulu ya.'); });
+const HAND_MENU = handOn();
+const hand = !DEMO ? createHand({ video }) : null;   // juga dipakai di popup jeda
+if (hand && HAND_MENU) bootCamera().then(() => { G.status = ''; }).catch(e => { console.warn(e); hand.error('Kamera belum bisa dipakai. Pakai remote dulu ya.'); });
 
 /* ================= Keyboard / remote TV ================= */
 const keys = { down: false };
@@ -1216,16 +1251,17 @@ const BACKK = ['Escape', 'Backspace', 'GoBack', 'BrowserBack'];
 addEventListener('keydown', e => {
   const k = e.key;
   if (k === 'i' || k === 'I') { if (document.activeElement?.tagName !== 'INPUT') showInfo = !showInfo; }
-  const inGame = ['play', 'countdown', 'calib', 'loading'].includes(G.state);
+  if (G.popup && BACKK.includes(k)) { e.preventDefault(); resumePause(); return; }   // popup jeda: Back = lanjut main
+  const inGame = !G.popup && ['play', 'countdown', 'calib', 'loading'].includes(G.state);
   if (inGame) {
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); if (!e.repeat) G.wantLane = clamp(G.wantLane - 1, -1, 1); }
     if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); if (!e.repeat) G.wantLane = clamp(G.wantLane + 1, -1, 1); }
     if (DOWNK.includes(k)) { e.preventDefault(); if (!e.repeat) { if (G.state === 'play' && !P.crouch && !P.air) sfx.duck(); keys.down = true; } }
     if (JUMPK.includes(k)) { e.preventDefault(); if (G.state === 'play') G.jumpBuf = 0.3; else if (G.state === 'calib') { M.base = M.hip; M.shBase = M.sh; M.cx0 = M.cx; beginCountdown(true); } }
-    if (BACKK.includes(k)) { e.preventDefault(); toMenu(); }
+    if (BACKK.includes(k) || k === 'p' || k === 'P') { e.preventDefault(); if (['play', 'countdown'].includes(G.state)) openPause(); else toMenu(); }
     return;
   }
-  const scr = !$('#menu').hidden ? $('#menu') : (!$('#end').hidden ? $('#end') : null);
+  const scr = G.popup ? $('#pause') : !$('#menu').hidden ? $('#menu') : (!$('#end').hidden ? $('#end') : null);
   if (!scr) return;
   const a = document.activeElement, tag = a?.tagName;
   const horiz = k === 'ArrowRight' || k === 'ArrowLeft', vert = k === 'ArrowDown' || k === 'ArrowUp';
@@ -1247,6 +1283,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   update(dt, now);
   render(now / 1000);
+  syncPauseBtn();
   if (!$('#menu').hidden) drawPreviews(now / 1000);
   requestAnimationFrame(frame);
 }

@@ -104,9 +104,9 @@ select{font:700 17px var(--body);padding:9px 10px;border:3px solid var(--text);b
   <div class="panel center">
     <h2>Jeda</h2>
     <div class="actions">
-      <button id="btnResume" class="btn" type="button">▶ Lanjut main</button>
-      <button id="btnExit" class="btn alt" type="button">🏠 Halaman utama</button>
-      <button id="btnQuit" class="btn alt small" type="button">Selesai &amp; lihat hasil</button>
+      <button id="btnResume" class="btn" type="button" data-tangan>▶ Lanjut main</button>
+      <button id="btnExit" class="btn alt" type="button" data-tangan>🏠 Halaman utama</button>
+      <button id="btnQuit" class="btn alt small" type="button" data-tangan>Selesai &amp; lihat hasil</button>
     </div>
   </div>
 </div>
@@ -144,7 +144,7 @@ const C = {
   zone: { x0: 0.24, x1: 0.86, y0: 0.2, y1: 0.78 },   // area gelembung (fraksi layar)
   weights: [['normal', 0.75], ['bintang', 0.15], ['bunga', 0.07], ['kupu', 0.03]],
   helpAfter: 12,                          // detik tanpa pop → gelembung dipermudah
-  handLost: 0.5, bodyLost: 1.0, resumeStable: 1.0,
+  handLost: 0.5, bodyLost: 1.0, resumeStable: 1.0, awayMenu: 5,   // awayMenu: detik tidak terlihat sebelum popup jeda muncul sendiri
   smooth: 14, vis: 0.55,
 };
 const SIZE_MUL = { kecil: 0.85, sedang: 1, besar: 1.25 };
@@ -629,7 +629,10 @@ function update(dt, now) {
     try { const r = landmarker.detectForVideo(video, now); lastLm = (r.landmarks && r.landmarks[0]) || null; poseN++; } catch (e) { console.warn(e); }
   }
   if (now - poseT > 1000) { poseFps = poseN; poseN = 0; poseT = now; }
-  if (hand) { const menu = G.state === 'home' && !$('#home').hidden; hand.setActive(menu); if (menu) hand.feed(fakeLm || lastLm); }
+  if (hand) {   // kursor tangan di menu (kalau setelan tangan nyala) dan selalu di popup jeda saat main pakai kamera
+    const on = (HAND_MENU && G.state === 'home' && !$('#home').hidden) || (G.mode === 'cam' && !$('#pause').hidden);
+    hand.setActive(on); if (on) hand.feed(fakeLm || lastLm);
+  }
   updateHands(dt);
   updateEffects(dt);
   musicTick();
@@ -657,6 +660,8 @@ function update(dt, now) {
   }
   if (G.state === 'paused' && G.autoPause) {
     body.stableT = body.present ? body.stableT + dt : 0;
+    body.lostT = body.present ? 0 : body.lostT + dt;
+    if (body.lostT > C.awayMenu) { pauseManual(); return; }   // lama tidak terlihat → popup jeda (pilih pakai tangan)
     if (body.stableT > C.resumeStable) { G.autoPause = false; G.state = G.prevState || 'play'; body.lostT = 0; if (G.state === 'play') musicStart(); sayK('lagi'); }
     return;
   }
@@ -864,8 +869,9 @@ addEventListener('keydown', e => {
 /* ================= Mulai ================= */
 addEventListener('resize', resize); resize();
 // kursor tangan di menu (Taman Bermain): kamera langsung menyala supaya anak bisa memilih "Mulai" pakai tangan
-const hand = handOn() ? createHand({ video }) : null;
-if (hand) bootCamera().catch(e => { console.warn(e); hand.error('Kamera belum bisa dipakai. Pakai remote dulu ya.'); });
+const HAND_MENU = handOn();
+const hand = createHand({ video });   // juga dipakai di popup jeda
+if (HAND_MENU) bootCamera().catch(e => { console.warn(e); hand.error('Kamera belum bisa dipakai. Pakai remote dulu ya.'); });
 let lastT = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;

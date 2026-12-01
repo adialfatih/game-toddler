@@ -65,6 +65,13 @@ Dibuat dengan panduan skill `game-feel` dari plugin `gamedev@awesome-gamedev-age
 - Musik latar sekarang ada bass-nya.
 - Layar akhir menampilkan "beruntun terbaik".
 
+### Jeda (Versi 1 dan 2, 1 Des 2026)
+
+- Tombol **⏸ Jeda** di pojok kanan atas saat hitung mundur dan main. Remote: Back / Esc / P.
+- Popup jeda: **Lanjut main**, **Ganti karakter**, **Halaman utama**. Back di popup = lanjut main.
+- Anak tidak terlihat 1,2 detik → "Mana kamu?" seperti sebelumnya. Lebih dari **5 detik** (`AWAY_MENU`) → popup jeda muncul sendiri.
+- Saat main pakai kamera, pilihan di popup bisa dipilih dengan **kursor tangan**, walau setelan "Pilih pakai tangan" mati. Kamera kecil milik kursor tangan disembunyikan karena game sudah menampilkan kameranya sendiri.
+
 ## Cara menjalankan
 
 ```

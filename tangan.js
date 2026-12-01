@@ -169,7 +169,7 @@ export function createHand(opts = {}) {
       lines.forEach((l, i) => ctx.fillText(l, 20, 18 + i * 24));
     }
     // kamera kecil di pojok kanan bawah (untuk orang tua melihat deteksi)
-    if (video && video.readyState >= 2) {
+    if (api.preview && video && video.readyState >= 2) {
       const ph = Math.round(H * 0.17), pw = ph * (video.videoWidth / video.videoHeight || 4 / 3), x = W - pw - H * 0.025, y = H - ph - H * 0.025;
       ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, pw, ph, ph * 0.08); ctx.clip();
       ctx.translate(x + pw, y); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, pw, ph); ctx.restore();
@@ -237,6 +237,7 @@ export function createHand(opts = {}) {
     error(msg) { S.err = msg; S.errT = 8; },
     state: S,
     fake: null,   // uji coba: isi dengan titik tubuh palsu
+    preview: true,   // false = sembunyikan kamera kecil (kalau game sudah menampilkan kameranya sendiri)
   };
   window.tangan = api;   // untuk uji coba / debug di konsol
   return api;

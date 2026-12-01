@@ -36,9 +36,9 @@ Game kedua di Taman Bermain. Dasarnya konsep `../konsep_game_pecahkan_gelembung.
 - Satu gelembung hanya pecah sekali, walau disentuh dua tangan.
 - Tangan yang diam tidak memecahkan gelembung yang baru muncul di atasnya.
 - **Tombol ⏸ Jeda** di pojok kanan atas (klik pakai mouse), atau **remote**: OK = jeda, Back = kembali, I = info deteksi + kamera kecil.
-- Popup jeda: **Lanjut main**, **Halaman utama** (kembali ke Taman Bermain), atau **Selesai & lihat hasil** (ke layar perayaan).
+- Popup jeda: **Lanjut main**, **Halaman utama** (kembali ke Taman Bermain), atau **Selesai & lihat hasil** (ke layar perayaan). Saat main pakai kamera, pilihan di popup bisa dipilih dengan **kursor tangan** (angkat tangan, tahan 1,5 detik), walau setelan "Pilih pakai tangan" mati.
 - Tombol jeda tidak bisa dipilih dengan kursor tangan, jadi anak tidak menjeda tanpa sengaja.
-- Anak tidak terlihat lebih dari 1 detik → otomatis "Kita istirahat sebentar, ya". Lanjut sendiri setelah anak terlihat lagi selama 1 detik.
+- Anak tidak terlihat lebih dari 1 detik → otomatis "Kita istirahat sebentar, ya". Lanjut sendiri setelah anak terlihat lagi selama 1 detik. Kalau anak tidak terlihat lebih dari **5 detik** (`C.awayMenu`), popup jeda muncul sendiri.
 
 ## Bantuan otomatis
 
