@@ -23,7 +23,11 @@ Game yang dimainkan dengan **gerakan badan** di depan kamera dan ditampilkan di 
    ```
    Chrome terbuka layar penuh dan suara langsung bisa bunyi.
 
-   **Windows / Mac**
+   **Windows**
+
+   Klik dua kali `main-di-tv.bat`. Chrome terbuka layar penuh dan suara langsung bisa bunyi. Server berjalan di jendela kecil "Server Taman Bermain"; tutup jendela itu kalau sudah selesai main.
+
+   **Mac**
    ```
    python serve.py
    ```
@@ -61,7 +65,7 @@ Kalau kursornya tidak muncul, tekan **I** untuk melihat angka deteksi.
 
 Tabel di atas untuk Kelinci Lari. Di menu Kelinci Lari ada pilihan **Main pakai tombol** untuk main tanpa kamera.
 
-Di **Taman Gelembung**, anak cukup menggerakkan tangan. Remote dipakai orang tua: OK = jeda, Back = kembali. Di Pengaturan ada **Coba pakai mouse** untuk mencoba tanpa kamera.
+Di **Taman Gelembung**, anak cukup menggerakkan tangan. Orang tua bisa menjeda lewat tombol **⏸ Jeda** di pojok kanan atas (klik pakai mouse) atau OK di remote. Dari popup jeda bisa lanjut main atau kembali ke halaman utama. Back = kembali. Di Pengaturan ada **Coba pakai mouse** untuk mencoba tanpa kamera.
 
 ## Game
 

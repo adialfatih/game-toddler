@@ -42,12 +42,16 @@ h2{font-size:clamp(34px,6.5vh,72px);color:var(--blue);-webkit-text-stroke:2px va
 .opts label{display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:clamp(14px,1.9vh,18px)}
 select{font:700 17px var(--body);padding:9px 10px;border:3px solid var(--text);border-radius:12px;background:#fff;color:var(--text);max-width:100%}
 .info{font-size:clamp(14px,2vh,19px);color:var(--muted);font-weight:700;margin:1.4vh 0 0}
+#btnPause{position:fixed;top:3vh;right:3vh;z-index:5;font-size:clamp(18px,3vh,30px);padding:.45em 1em;background:rgba(255,247,232,.92);color:var(--text);-webkit-text-stroke:0}
+#pause .actions{flex-direction:column;align-items:stretch;max-width:420px;margin-left:auto;margin-right:auto}
+#pause .actions .btn{justify-content:center}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <video id="cam" playsinline muted></video>
+<button id="btnPause" class="btn" type="button" hidden title="Jeda (OK / Esc di remote)">⏸ Jeda</button>
 
 <div id="home" class="screen">
   <div class="panel">
@@ -100,8 +104,9 @@ select{font:700 17px var(--body);padding:9px 10px;border:3px solid var(--text);b
   <div class="panel center">
     <h2>Jeda</h2>
     <div class="actions">
-      <button id="btnResume" class="btn" type="button">Lanjut main</button>
-      <button id="btnQuit" class="btn alt" type="button">Selesai</button>
+      <button id="btnResume" class="btn" type="button">▶ Lanjut main</button>
+      <button id="btnExit" class="btn alt" type="button">🏠 Halaman utama</button>
+      <button id="btnQuit" class="btn alt small" type="button">Selesai &amp; lihat hasil</button>
     </div>
   </div>
 </div>
@@ -704,10 +709,6 @@ function drawHUD(t) {
     const x = s.x + (tx - s.x) * e, y = s.y + (ty - s.y) * e - Math.sin(s.t * Math.PI) * H * 0.1;
     starPath(ctx, x, y, H * (0.04 - s.t * 0.016)); ctx.fillStyle = COL.gold; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
   }
-  ctx.font = `800 ${Math.round(H * 0.022)}px "Nunito",sans-serif`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  const lbl = 'OK = jeda', w = ctx.measureText(lbl).width + H * 0.04;
-  ctx.beginPath(); ctx.roundRect(W - w - H * 0.05, H * 0.045, w, H * 0.045, H * 0.022); ctx.fillStyle = 'rgba(255,247,232,.8)'; ctx.fill();
-  ctx.fillStyle = INK; ctx.fillText(lbl, W - H * 0.07, H * 0.068);
 }
 function drawCam(x, y, h) {
   if (!camOn || video.readyState < 2) return;
@@ -796,7 +797,17 @@ function beginTutorial() {
   sayK('tutorial'); bubuPlay('reach', 2);
 }
 function startPlay() { G.state = 'play'; G.time = 0; G.spawnT = 0.6; G.lastPop = G.clock; G.lastHelp = G.clock; musicStart(); }
-function pauseManual() { if (!['play', 'tutorial'].includes(G.state)) return; G.prevState = G.state; G.state = 'paused'; G.autoPause = false; musicStop(); show('#pause', true); $('#btnResume').focus(); }
+function pauseManual() {
+  if (G.state === 'paused' && G.autoPause) G.autoPause = false;   // sedang istirahat otomatis → ganti jadi jeda biasa
+  else if (['play', 'tutorial'].includes(G.state)) { G.prevState = G.state; G.state = 'paused'; G.autoPause = false; musicStop(); }
+  else return;
+  show('#pause', true); $('#btnResume').focus();
+}
+// tombol jeda di pojok kanan atas: hanya terlihat saat main dan popup jeda belum terbuka
+function syncPauseBtn() {
+  const on = ['play', 'tutorial'].includes(G.state) || (G.state === 'paused' && G.autoPause);
+  if ($('#btnPause').hidden === on) $('#btnPause').hidden = !on;
+}
 function resumeManual() { show('#pause', false); G.state = G.prevState || 'play'; body.lostT = 0; if (G.state === 'play') musicStart(); }
 function celebrate() {
   G.state = 'end'; musicStop(); sfx.fanfare(); G.bubbles = [];
@@ -820,6 +831,8 @@ $('#btnSetDone').addEventListener('click', () => { show('#settings', false); toH
 $('#btnMouse').addEventListener('click', () => { G.mode = 'mouse'; startGame(); });
 $('#btnResume').addEventListener('click', resumeManual);
 $('#btnQuit').addEventListener('click', () => { show('#pause', false); celebrate(); });
+$('#btnPause').addEventListener('click', e => { e.currentTarget.blur(); ac(); pauseManual(); });
+$('#btnExit').addEventListener('click', () => { musicStop(); stopCamera(); location.href = '../'; });
 $('#btnAgain').addEventListener('click', () => { startGame(); });
 $('#btnHome').addEventListener('click', () => { G.mode = 'cam'; toHome(); });
 addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = performance.now(); });
@@ -833,7 +846,7 @@ addEventListener('keydown', e => {
   if (G.state === 'setup') { if (OKK.includes(k)) { e.preventDefault(); beginTutorial(); } if (BACK.includes(k)) { e.preventDefault(); toHome(); } return; }
   if (G.state === 'loading') { if (BACK.includes(k)) { e.preventDefault(); toHome(); } return; }
   if (G.state === 'play' || G.state === 'tutorial') { if (OKK.includes(k) || BACK.includes(k)) { e.preventDefault(); pauseManual(); } return; }
-  if (G.state === 'paused' && G.autoPause) { if (OKK.includes(k) || BACK.includes(k)) { e.preventDefault(); G.autoPause = false; show('#pause', true); $('#btnResume').focus(); } return; }
+  if (G.state === 'paused' && G.autoPause) { if (OKK.includes(k) || BACK.includes(k)) { e.preventDefault(); pauseManual(); } return; }
   if (G.state === 'paused' && BACK.includes(k)) { e.preventDefault(); resumeManual(); return; }
   if (G.state === 'home' && BACK.includes(k)) { e.preventDefault(); location.href = '../'; return; }
   if (G.state === 'settings' && BACK.includes(k) && document.activeElement?.tagName !== 'SELECT') { e.preventDefault(); show('#settings', false); toHome(); return; }
@@ -856,7 +869,7 @@ if (hand) bootCamera().catch(e => { console.warn(e); hand.error('Kamera belum bi
 let lastT = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
-  update(dt, now); render(now / 1000);
+  update(dt, now); render(now / 1000); syncPauseBtn();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
